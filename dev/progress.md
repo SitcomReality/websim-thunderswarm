@@ -30,12 +30,10 @@ Goal: Establish a modular, high-performance architecture for the swarm engine.
 - **Performance Optimization: Capped Combat neighbor checks (O(N) stability).**
 - **Performance Optimization: Updated Interaction to use SpatialHash.**
 - **Implemented Collision Resolution behavior to prevent stacking.**
+- **Implemented Wave Manager to spawn enemies in waves with scaling difficulty.**
 
 ### Next Steps
-1. **Prevent input lag spiral by further syncing worker updates.**
-   - Currently handling back-pressure via `isBusy` flag. Monitor if more smoothing is needed.
-2. Implement Wave Manager (spawn enemies in waves) to create a game loop.
-3. Implement "Scout" or specialized agent types.
-4. Polish visual effects for combat and death.
-
+1. Trigger upgrade UI between waves for rogue-lite progression.
+2. Implement "Scout" or specialized agent types.
+3. Polish visual effects for combat and death.
 

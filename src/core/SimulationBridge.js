@@ -28,7 +28,9 @@ export class SimulationBridge {
             const { type, payload } = e.data;
             if (type === 'RENDER') {
                 this.pool.setFromSnapshot(payload);
-                this.isBusy = false; // Worker is ready for next frame
+                this.waveState = payload.waveState;
+                this.waveComplete = payload.waveComplete;
+                this.isBusy = false;
             }
         };
 
@@ -88,5 +90,9 @@ export class SimulationBridge {
             type: 'UPGRADE',
             payload: { id }
         });
+    }
+
+    getWaveState() {
+        return this.waveState || { waveNumber: 0, enemiesSpawnedThisWave: 0, maxEnemiesPerWave: 0, waveActive: false };
     }
 }

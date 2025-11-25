@@ -7,6 +7,7 @@ import { EnemyAI } from './behaviors/EnemyAI.js';
 import { Combat } from './behaviors/Combat.js';
 import { Collision } from './behaviors/Collision.js';
 import { GameConfig } from '../config/GameConfig.js';
+import { WaveManager } from './WaveManager.js';
 
 export class Simulation {
     constructor() {
@@ -20,9 +21,11 @@ export class Simulation {
         this.enemyAI = new EnemyAI();
         this.combat = new Combat();
         this.collision = new Collision();
-        this.input = null; // Will be injected
+        this.waveManager = new WaveManager(this);
+        this.input = null;
         
         this.initTestSwarm();
+        this.waveManager.startWave(); // Start first wave
     }
 
     setInput(input) {
@@ -62,6 +65,9 @@ export class Simulation {
     }
 
     update(dt) {
+        // Update wave manager
+        const waveComplete = this.waveManager.updateWaveProgress();
+
         // 1. Build Spatial Hash
         this.spatialHash.clear();
         let playerCenterX = 0;
@@ -111,6 +117,11 @@ export class Simulation {
 
         // 4. Resolve Deaths
         this.removeDeadAgents();
+
+        // 5. Update wave manager (spawning)
+        this.waveManager.update(dt);
+
+        return { waveComplete, waveState: this.waveManager.getWaveState() };
     }
 
     removeDeadAgents() {

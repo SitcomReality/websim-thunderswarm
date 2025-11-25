@@ -35,18 +35,15 @@ function init(config) {
 }
 
 function step(dt, input) {
-    // Inject input as plain object
     if (input) simulation.setInput(input);
     
-    simulation.update(dt);
-    sendState();
+    const result = simulation.update(dt);
+    sendState(result);
 }
 
-function sendState() {
+function sendState(updateResult = {}) {
     const pool = simulation.pool;
     
-    // Post back the data needed for rendering
-    // TypedArrays are cloned by default which is reasonably fast for < 1MB
     self.postMessage({
         type: 'RENDER',
         payload: {
@@ -56,7 +53,9 @@ function sendState() {
             velX: pool.velX,
             velY: pool.velY,
             faction: pool.faction,
-            health: pool.health
+            health: pool.health,
+            waveComplete: updateResult.waveComplete,
+            waveState: updateResult.waveState
         }
     });
 }

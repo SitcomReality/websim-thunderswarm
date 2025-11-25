@@ -88,9 +88,10 @@ export class GameUI {
     }
 
     update() {
-        // Update stats if needed (e.g. agent count)
         if (this.statsDiv && this.simulation.pool) {
-            this.statsDiv.textContent = `Agents: ${this.simulation.pool.count}`;
+            const waveState = this.simulation.getWaveState();
+            const waveInfo = `Wave ${waveState.waveNumber} | Enemies: ${waveState.enemiesSpawnedThisWave}/${waveState.maxEnemiesPerWave}`;
+            this.statsDiv.textContent = `${waveInfo} | Agents: ${this.simulation.pool.count}`;
         }
     }
 }
