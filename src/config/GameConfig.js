@@ -21,11 +21,6 @@ export const GameConfig = {
     
     // Spatial Grid
     GRID_CELL_SIZE: 50, // Should be >= max perception radius
-    
-    // Terrain
-    TERRAIN_CELL_SIZE: 15,
-    TERRAIN_WALL_COLOR: '#333333',
-    TERRAIN_WALL_BORDER: '#444444',
 
     // World
     WORLD_WIDTH: typeof window !== 'undefined' ? window.innerWidth : 1920,

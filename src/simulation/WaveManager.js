@@ -16,10 +16,6 @@ export class WaveManager {
 
     startWave() {
         this.waveNumber++;
-        
-        // Generate new terrain for the wave
-        this.simulation.regenerateMap();
-        
         // Scale difficulty: more enemies, higher stats, faster spawn
         this.maxEnemiesPerWave = 50 + (this.waveNumber - 1) * 10;
         this.spawnRate = 10 + (this.waveNumber - 1) * 2;
@@ -45,21 +41,20 @@ export class WaveManager {
             }
         }
 
-        // Target population
-        const targetPlayerCount = 1000;
-        
-        // If it's the first wave (playerCount 0) or we are low, replenish
-        if (playerCount < 500) {
+        // If player count is below 100, respawn to 300
+        const targetPlayerCount = 300;
+        if (playerCount < 100) {
             const respawnCount = targetPlayerCount - playerCount;
-            
-            // Spawn on LEFT side (15% width)
-            const spawnCenterX = this.simulation.width * 0.15;
-            const spawnCenterY = this.simulation.height * 0.5;
-            const spawnRadius = 250;
+            const startX = this.simulation.width / 2;
+            const startY = this.simulation.height / 2;
+            const spread = 200;
 
             for (let i = 0; i < respawnCount; i++) {
-                const pos = this.simulation.terrain.getRandomOpenPoint(spawnCenterX, spawnCenterY, spawnRadius);
-                pool.add(pos.x, pos.y, GameConfig.FACTION_PLAYER);
+                pool.add(
+                    startX + (Math.random() - 0.5) * spread,
+                    startY + (Math.random() - 0.5) * spread,
+                    GameConfig.FACTION_PLAYER
+                );
             }
         }
     }
@@ -88,13 +83,17 @@ export class WaveManager {
     }
 
     spawnEnemy() {
-        // Spawn on RIGHT side (85% width)
-        const spawnCenterX = this.simulation.width * 0.85;
-        const spawnCenterY = this.simulation.height * 0.5;
-        const spawnRadius = 250;
+        // Random edge of screen
+        let ex, ey;
+        if (Math.random() < 0.5) {
+            ex = Math.random() < 0.5 ? 0 : this.simulation.width;
+            ey = Math.random() * this.simulation.height;
+        } else {
+            ex = Math.random() * this.simulation.width;
+            ey = Math.random() < 0.5 ? 0 : this.simulation.height;
+        }
 
-        const pos = this.simulation.terrain.getRandomOpenPoint(spawnCenterX, spawnCenterY, spawnRadius);
-        this.simulation.pool.add(pos.x, pos.y, GameConfig.FACTION_ENEMY);
+        this.simulation.pool.add(ex, ey, GameConfig.FACTION_ENEMY);
     }
 
     updateWaveProgress() {

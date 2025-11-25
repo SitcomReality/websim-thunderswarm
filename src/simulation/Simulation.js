@@ -6,7 +6,6 @@ import { Interaction } from './behaviors/Interaction.js';
 import { EnemyAI } from './behaviors/EnemyAI.js';
 import { Combat } from './behaviors/Combat.js';
 import { Collision } from './behaviors/Collision.js';
-import { Terrain } from './Terrain.js';
 import { GameConfig } from '../config/GameConfig.js';
 import { WaveManager } from './WaveManager.js';
 
@@ -16,7 +15,6 @@ export class Simulation {
         this.height = GameConfig.WORLD_HEIGHT;
         
         this.pool = new AgentPool();
-        this.terrain = new Terrain(this.width, this.height);
         this.spatialHash = new SpatialHash(this.width, this.height, GameConfig.GRID_CELL_SIZE, this.pool.capacity);
         this.flocking = new Flocking();
         this.interaction = new Interaction();
@@ -26,22 +24,47 @@ export class Simulation {
         this.waveManager = new WaveManager(this);
         this.input = null;
         
-        // Initial setup handled by wave manager now, but we need an initial map
-        this.regenerateMap();
-        this.waveManager.startWave(); 
-    }
-
-    regenerateMap() {
-        this.terrain.generate(Math.random());
-        this.mapChanged = true;
+        this.initTestSwarm();
+        this.waveManager.startWave(); // Start first wave
     }
 
     setInput(input) {
         this.input = input;
     }
 
+    initTestSwarm() {
+        // Create a block of agents in the center
+        const startX = this.width / 2;
+        const startY = this.height / 2;
+        const spread = 200;
+        
+        // Populate Players
+        for (let i = 0; i < 1500; i++) {
+            this.pool.add(
+                startX + (Math.random() - 0.5) * spread,
+                startY + (Math.random() - 0.5) * spread,
+                GameConfig.FACTION_PLAYER
+            );
+        }
+
+        // Populate Enemies (Ring or clusters)
+        const enemyCount = 300;
+        for (let i = 0; i < enemyCount; i++) {
+            // Random point on edge of screen
+            let ex, ey;
+            if (Math.random() < 0.5) {
+                ex = Math.random() < 0.5 ? 0 : this.width;
+                ey = Math.random() * this.height;
+            } else {
+                ex = Math.random() * this.width;
+                ey = Math.random() < 0.5 ? 0 : this.height;
+            }
+
+            this.pool.add(ex, ey, GameConfig.FACTION_ENEMY);
+        }
+    }
+
     update(dt) {
-        this.mapChanged = false;
         // Update wave manager and capture wave completion state
         // (use update(dt) — updateWaveProgress() does not exist)
         let waveComplete = this.waveManager.update(dt);
@@ -91,7 +114,7 @@ export class Simulation {
         this.collision.apply(this.pool, this.spatialHash);
 
         // 3. Integrate Physics
-        Integrator.update(this.pool, dt, this.width, this.height, this.terrain);
+        Integrator.update(this.pool, dt, this.width, this.height);
 
         // 4. Resolve Deaths
         this.removeDeadAgents();
@@ -99,11 +122,7 @@ export class Simulation {
         // 5. Return wave state before updating wave manager
         const waveState = this.waveManager.getWaveState();
 
-        return { 
-            waveComplete: this.waveManager.updateWaveProgress(), 
-            waveState,
-            mapChanged: this.mapChanged 
-        };
+        return { waveComplete: this.waveManager.updateWaveProgress(), waveState };
     }
 
     updateWaveProgress() {
