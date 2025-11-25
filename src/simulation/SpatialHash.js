@@ -14,7 +14,7 @@ export class SpatialHash {
         this.nextAgent = new Int32Array(capacity).fill(-1);
 
         // Per-cell occupancy count for density control
-        this.cellCount = new Int32Array(this.gridSize).fill(0);
+        // this.cellCount = new Int32Array(this.gridSize).fill(0);
     }
 
     clear() {
@@ -22,7 +22,7 @@ export class SpatialHash {
         // nextAgent doesn't strictly need clearing if we rebuild every frame from scratch,
         // but resetting it can be safer for debugging.
         // For pure speed, we might skip clearing nextAgent if we overwrite it reliably.
-        this.cellCount.fill(0);
+        // this.cellCount.fill(0);
     }
 
     add(agentIndex, x, y) {
@@ -41,7 +41,7 @@ export class SpatialHash {
         this.cellHead[cellIndex] = agentIndex;
 
         // Track occupancy
-        this.cellCount[cellIndex]++;
+        // this.cellCount[cellIndex]++;
     }
 
     // Query callback optimization:

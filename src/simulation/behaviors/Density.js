@@ -2,78 +2,97 @@ import { GameConfig } from '../../config/GameConfig.js';
 
 export class Density {
     apply(pool, spatialHash) {
-        const cellCount = spatialHash.cellCount;
         const cellHead = spatialHash.cellHead;
         const nextAgent = spatialHash.nextAgent;
         const cols = spatialHash.cols;
         const rows = spatialHash.rows;
+        const gridSize = cols * rows;
 
         const posX = pool.posX;
         const posY = pool.posY;
         const accX = pool.accX;
         const accY = pool.accY;
+        const faction = pool.faction; 
 
+        const playerFaction = GameConfig.FACTION_PLAYER;
+        const enemyFaction = GameConfig.FACTION_ENEMY;
+        
         const maxPerCell = GameConfig.MAX_AGENTS_PER_CELL;
         const pushForce = GameConfig.DENSITY_PUSH_FORCE;
-        
         // Gradient strength: Controls how strongly agents flow from high to low density areas
         // A value around 20-30 provides enough pressure to prevent agents from stacking
         // without causing violent explosions.
         const gradCoeff = 30.0; 
 
-        // Iterate over the grid
-        for (let cy = 0; cy < rows; cy++) {
-            for (let cx = 0; cx < cols; cx++) {
-                const i = cx + cy * cols;
-                
-                // Skip empty cells
-                if (cellHead[i] === -1) continue;
+        // Step 1: Calculate Faction Density and Centroids per cell
+        // We calculate counts and spatial sums in the first pass
+        const playerCounts = new Int32Array(gridSize).fill(0);
+        const enemyCounts = new Int32Array(gridSize).fill(0);
+        
+        const playerSumX = new Float32Array(gridSize).fill(0);
+        const playerSumY = new Float32Array(gridSize).fill(0);
+        const enemySumX = new Float32Array(gridSize).fill(0);
+        const enemySumY = new Float32Array(gridSize).fill(0);
 
-                const count = cellCount[i];
 
-                // 1. Calculate Density Gradient (High -> Low Pressure)
-                // We check cardinal neighbors to determine the "slope" of density.
-                // This creates a continuous pressure field approximation that directs agents
-                // away from dense neighbors, preventing them from getting stuck on grid lines.
-                const left = (cx > 0) ? cellCount[i - 1] : 0;
-                const right = (cx < cols - 1) ? cellCount[i + 1] : 0;
-                const up = (cy > 0) ? cellCount[i - cols] : 0;
-                const down = (cy < rows - 1) ? cellCount[i + cols] : 0;
-
-                // Gradient vector points from Low to High density
-                // We want force in opposite direction (High to Low)
-                const gradX = right - left;
-                const gradY = down - up;
-
-                const fx_grad = -gradX * gradCoeff;
-                const fy_grad = -gradY * gradCoeff;
-
-                // 2. Calculate Local Expansion (Explode from Cell Centroid)
-                // This handles local maxima where gradient is zero (flat peak)
-                let centerX = 0;
-                let centerY = 0;
-                let applyExpansion = false;
-                let expansionStrength = 0;
-
-                if (count > maxPerCell) {
-                    applyExpansion = true;
-                    let agentIndex = cellHead[i];
-                    while (agentIndex !== -1) {
-                        centerX += posX[agentIndex];
-                        centerY += posY[agentIndex];
-                        agentIndex = nextAgent[agentIndex];
-                    }
-                    centerX /= count;
-                    centerY /= count;
-                    
-                    // Force scales with overcrowding
-                    const overload = count - maxPerCell;
-                    expansionStrength = Math.min(overload * 20.0, pushForce);
+        for (let i = 0; i < gridSize; i++) {
+            let agentIndex = cellHead[i];
+            while (agentIndex !== -1) {
+                const f = faction[agentIndex];
+                if (f === playerFaction) {
+                    playerCounts[i]++;
+                    playerSumX[i] += posX[agentIndex];
+                    playerSumY[i] += posY[agentIndex];
+                } else if (f === enemyFaction) {
+                    enemyCounts[i]++;
+                    enemySumX[i] += posX[agentIndex];
+                    enemySumY[i] += posY[agentIndex];
                 }
+                agentIndex = nextAgent[agentIndex];
+            }
+        }
 
-                // Apply accumulated forces to all agents in this cell
-                let agentIndex = cellHead[i];
-                while (agentIndex !== -1) {
+
+        // Step 2: Apply Faction-specific Density Forces
+        
+        // Helper function defined outside the loop for reusability
+        const applyFactionDensity = (cellIndex, cx, cy, currentFaction, counts, sumX, sumY) => {
+            const count = counts[cellIndex];
+            if (count === 0) return;
+
+            // 1. Calculate Density Gradient 
+            const left = (cx > 0) ? counts[cellIndex - 1] : 0;
+            const right = (cx < cols - 1) ? counts[cellIndex + 1] : 0;
+            const up = (cy > 0) ? counts[cellIndex - cols] : 0;
+            const down = (cy < rows - 1) ? counts[cellIndex + cols] : 0;
+
+            // Gradient force points away from high density
+            const gradX = right - left;
+            const gradY = down - up;
+
+            const fx_grad = -gradX * gradCoeff;
+            const fy_grad = -gradY * gradCoeff;
+
+            // 2. Calculate Local Expansion
+            let applyExpansion = false;
+            let expansionStrength = 0;
+            let centerX = 0;
+            let centerY = 0;
+
+            if (count > maxPerCell) {
+                applyExpansion = true;
+                centerX = sumX[cellIndex] / count;
+                centerY = sumY[cellIndex] / count;
+                
+                // Force scales with overcrowding
+                const overload = count - maxPerCell;
+                expansionStrength = Math.min(overload * 20.0, pushForce);
+            }
+
+            // Apply forces to all agents of this faction in this cell
+            let agentIndex = cellHead[cellIndex];
+            while (agentIndex !== -1) {
+                if (faction[agentIndex] === currentFaction) {
                     // Apply Gradient Force
                     accX[agentIndex] += fx_grad;
                     accY[agentIndex] += fy_grad;
@@ -95,9 +114,22 @@ export class Density {
                             accY[agentIndex] += Math.sin(angle) * expansionStrength;
                         }
                     }
-
-                    agentIndex = nextAgent[agentIndex];
                 }
+                agentIndex = nextAgent[agentIndex];
+            }
+        };
+
+
+        // Iterate over the grid to apply forces
+        for (let cy = 0; cy < rows; cy++) {
+            for (let cx = 0; cx < cols; cx++) {
+                const i = cx + cy * cols;
+                
+                // Optimization: skip if cell is totally empty
+                if (cellHead[i] === -1) continue;
+                
+                applyFactionDensity(i, cx, cy, playerFaction, playerCounts, playerSumX, playerSumY);
+                applyFactionDensity(i, cx, cy, enemyFaction, enemyCounts, enemySumX, enemySumY);
             }
         }
     }
