@@ -25,6 +25,38 @@ export class WaveManager {
         this.spawnTimer = 0;
         this.waveActive = true;
         this.delayTimer = 0;
+
+        // Respawn player particles if depleted
+        this.respawnPlayerParticles();
+    }
+
+    respawnPlayerParticles() {
+        const pool = this.simulation.pool;
+        let playerCount = 0;
+        
+        // Count existing players
+        for (let i = 0; i < pool.count; i++) {
+            if (pool.faction[i] === GameConfig.FACTION_PLAYER) {
+                playerCount++;
+            }
+        }
+
+        // If player count is below 100, respawn to 300
+        const targetPlayerCount = 300;
+        if (playerCount < 100) {
+            const respawnCount = targetPlayerCount - playerCount;
+            const startX = this.simulation.width / 2;
+            const startY = this.simulation.height / 2;
+            const spread = 200;
+
+            for (let i = 0; i < respawnCount; i++) {
+                pool.add(
+                    startX + (Math.random() - 0.5) * spread,
+                    startY + (Math.random() - 0.5) * spread,
+                    GameConfig.FACTION_PLAYER
+                );
+            }
+        }
     }
 
     update(dt) {
@@ -48,9 +80,6 @@ export class WaveManager {
                 this.spawnTimer -= spawnInterval;
             }
         }
-
-        // Check if wave is complete (all enemies spawned and killed)
-        this.updateWaveProgress();
     }
 
     spawnEnemy() {

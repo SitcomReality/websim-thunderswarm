@@ -92,15 +92,20 @@ export class GameUI {
         if (this.statsDiv && this.simulation.pool) {
             const waveState = this.simulation.getWaveState();
 
-            // Compute live remaining enemies from the local pool for accurate UI updates
+            // Compute live remaining enemies and players from the local pool
             const pool = this.simulation.pool;
             let liveEnemies = 0;
+            let livePlayers = 0;
             for (let i = 0; i < pool.count; i++) {
-                if (pool.faction[i] === GameConfig.FACTION_ENEMY) liveEnemies++;
+                if (pool.faction[i] === GameConfig.FACTION_ENEMY) {
+                    liveEnemies++;
+                } else {
+                    livePlayers++;
+                }
             }
 
-            const waveInfo = `Wave ${waveState.waveNumber} | Enemies: ${liveEnemies}/${waveState.maxEnemiesPerWave}`;
-            this.statsDiv.textContent = `${waveInfo} | Agents: ${this.simulation.pool.count}`;
+            const waveInfo = `Wave ${waveState.waveNumber} | Enemies: ${liveEnemies}/${waveState.maxEnemiesPerWave} | Players: ${livePlayers}`;
+            this.statsDiv.textContent = `${waveInfo} | Total: ${this.simulation.pool.count}`;
 
             // Auto-trigger upgrade UI when wave completes
             if (waveState.waveNumber > this.lastWaveNumber && !waveState.waveActive && waveState.waveNumber > 0) {

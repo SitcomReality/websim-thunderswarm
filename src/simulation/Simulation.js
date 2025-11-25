@@ -119,11 +119,14 @@ export class Simulation {
         // 4. Resolve Deaths
         this.removeDeadAgents();
 
-        // 5. Update wave manager (spawning)
-        // If we already updated at the top, avoid double-updating; ensure waveComplete reflects final state
-        waveComplete = this.waveManager.update(dt) || waveComplete;
+        // 5. Return wave state before updating wave manager
+        const waveState = this.waveManager.getWaveState();
 
-        return { waveComplete, waveState: this.waveManager.getWaveState() };
+        return { waveComplete: this.waveManager.updateWaveProgress(), waveState };
+    }
+
+    updateWaveProgress() {
+        return this.waveManager.updateWaveProgress();
     }
 
     removeDeadAgents() {
