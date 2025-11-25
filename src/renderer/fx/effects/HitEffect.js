@@ -1,12 +1,12 @@
 export class HitEffect {
     static config = {
-        lifeMin: 0.2,
-        lifeMax: 0.5,
-        speedMin: 20,
-        speedMax: 100,
+        lifeMin: 1,
+        lifeMax: 2,
+        speedMin: 200,
+        speedMax: 400,
         sizeMin: 2,
-        sizeMax: 5,
-        color: 0xffaa00
+        sizeMax: 3,
+        color: 0x000ff0
     };
 
     static spawn(particleSystem, x, y) {
