@@ -44,6 +44,7 @@ export const GameConfig = {
     // Combat
     AGENT_HEALTH: 50,
     COLLISION_DAMAGE: 1.0, // Damage per frame of contact
+    HEALTH_REGEN_RATE: 0,
 
     // Interaction
     INTERACTION_RADIUS: 200,

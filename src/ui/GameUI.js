@@ -1,8 +1,14 @@
 import { GameConfig } from '../config/GameConfig.js';
+import { UpgradeModal } from './UpgradeModal.js';
+import { UpgradePool } from '../simulation/upgrades/UpgradePool.js';
 
 export class GameUI {
     constructor(simulation) {
         this.simulation = simulation;
+        this.upgradeModal = new UpgradeModal();
+        this.upgradePool = new UpgradePool();
+        this.waveCount = 0;
+        this.dnaPoints = 0;
         this.createUI();
     }
 
@@ -36,6 +42,11 @@ export class GameUI {
                 label: 'Chaos',
                 action: () => this.setWeights(0.0, 0.0, 0.0),
                 desc: 'No Rules'
+            },
+            {
+                label: 'Upgrade',
+                action: () => this.showUpgradeScreen(),
+                desc: 'Choose an upgrade'
             }
         ];
 
@@ -47,8 +58,10 @@ export class GameUI {
             
             btn.onclick = () => {
                 // Visual feedback
-                document.querySelectorAll('.ui-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
+                if (cmd.label !== 'Upgrade') {
+                    document.querySelectorAll('.ui-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                }
                 cmd.action();
             };
 
@@ -66,10 +79,18 @@ export class GameUI {
         this.simulation.flocking.setWeights(a, c, s);
     }
 
+    showUpgradeScreen() {
+        const cards = this.upgradePool.draw(3);
+        this.upgradeModal.show(cards, (upgrade) => {
+            upgrade.apply(GameConfig);
+            this.waveCount++;
+        });
+    }
+
     update() {
         // Update stats if needed (e.g. agent count)
         if (this.statsDiv && this.simulation.pool) {
-            this.statsDiv.textContent = `Agents: ${this.simulation.pool.count}`;
+            this.statsDiv.textContent = `Agents: ${this.simulation.pool.count} | Wave: ${this.waveCount}`;
         }
     }
 }
