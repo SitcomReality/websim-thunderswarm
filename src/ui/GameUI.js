@@ -1,20 +1,26 @@
 import { GameConfig } from '../config/GameConfig.js';
-import { UpgradeModal } from './UpgradeModal.js';
-import { UpgradePool } from '../simulation/upgrades/UpgradePool.js';
+import { UpgradeManager } from '../managers/UpgradeManager.js';
+import { UpgradeUI } from './UpgradeUI.js';
 
 export class GameUI {
-    constructor(simulation) {
+    constructor(simulation, gameLoop) {
         this.simulation = simulation;
-        this.upgradeModal = new UpgradeModal();
-        this.upgradePool = new UpgradePool();
-        this.waveCount = 0;
-        this.dnaPoints = 0;
+        this.gameLoop = gameLoop;
+        
+        this.upgradeManager = new UpgradeManager(simulation);
+        this.upgradeUI = null;
+        
         this.createUI();
     }
 
     createUI() {
         const container = document.getElementById('ui-layer');
         if (!container) return;
+
+        // Init Upgrade UI Wrapper
+        this.upgradeUI = new UpgradeUI(document.body, this.upgradeManager, () => {
+            this.gameLoop.resume();
+        });
 
         // Button Configs
         const commands = [
@@ -38,15 +44,12 @@ export class GameUI {
                 action: () => this.setWeights(4.0, 0.5, 1.0),
                 desc: 'High Alignment'
             },
+            // Dev Tool: Force Upgrade
             {
-                label: 'Chaos',
-                action: () => this.setWeights(0.0, 0.0, 0.0),
-                desc: 'No Rules'
-            },
-            {
-                label: 'Upgrade',
-                action: () => this.showUpgradeScreen(),
-                desc: 'Choose an upgrade'
+                label: 'Mutate',
+                action: () => this.triggerUpgrade(),
+                desc: 'Force Level Up',
+                dev: true
             }
         ];
 
@@ -55,10 +58,10 @@ export class GameUI {
             btn.textContent = cmd.label;
             btn.className = 'ui-btn';
             if (cmd.desc) btn.title = cmd.desc;
+            if (cmd.dev) btn.style.borderColor = '#ffcc00'; // distinct style for dev button
             
             btn.onclick = () => {
-                // Visual feedback
-                if (cmd.label !== 'Upgrade') {
+                if (!cmd.dev) {
                     document.querySelectorAll('.ui-btn').forEach(b => b.classList.remove('active'));
                     btn.classList.add('active');
                 }
@@ -79,18 +82,15 @@ export class GameUI {
         this.simulation.flocking.setWeights(a, c, s);
     }
 
-    showUpgradeScreen() {
-        const cards = this.upgradePool.draw(3);
-        this.upgradeModal.show(cards, (upgrade) => {
-            upgrade.apply(GameConfig);
-            this.waveCount++;
-        });
+    triggerUpgrade() {
+        this.gameLoop.pause();
+        this.upgradeUI.show();
     }
 
     update() {
         // Update stats if needed (e.g. agent count)
         if (this.statsDiv && this.simulation.pool) {
-            this.statsDiv.textContent = `Agents: ${this.simulation.pool.count} | Wave: ${this.waveCount}`;
+            this.statsDiv.textContent = `Agents: ${this.simulation.pool.count}`;
         }
     }
 }

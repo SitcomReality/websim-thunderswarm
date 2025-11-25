@@ -1,0 +1,152 @@
+export class UpgradeUI {
+    constructor(container, upgradeManager, onComplete) {
+        this.container = container;
+        this.upgradeManager = upgradeManager;
+        this.onComplete = onComplete; // Callback to resume game
+        this.overlay = null;
+        
+        this.injectStyles();
+    }
+
+    injectStyles() {
+        const style = document.createElement('style');
+        style.textContent = `
+            .upgrade-overlay {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.8);
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                z-index: 100;
+                backdrop-filter: blur(8px);
+                animation: fadeIn 0.3s ease;
+            }
+            .upgrade-title {
+                color: #fff;
+                font-size: 32px;
+                margin-bottom: 40px;
+                text-transform: uppercase;
+                letter-spacing: 4px;
+                text-shadow: 0 0 10px #00ffcc;
+            }
+            .cards-container {
+                display: flex;
+                gap: 20px;
+                padding: 20px;
+                max-width: 100%;
+                overflow-x: auto;
+            }
+            .upgrade-card {
+                background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+                border: 1px solid #444;
+                border-radius: 12px;
+                width: 240px;
+                height: 320px;
+                padding: 20px;
+                display: flex;
+                flex-direction: column;
+                cursor: pointer;
+                transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+                position: relative;
+                overflow: hidden;
+            }
+            .upgrade-card:hover {
+                transform: translateY(-10px);
+                box-shadow: 0 10px 20px rgba(0, 255, 204, 0.2);
+                border-color: #00ffcc;
+            }
+            .card-name {
+                font-size: 20px;
+                font-weight: bold;
+                color: #00ffcc;
+                margin-bottom: 10px;
+            }
+            .card-desc {
+                font-size: 14px;
+                color: #ccc;
+                line-height: 1.4;
+                flex-grow: 1;
+            }
+            .card-flavor {
+                font-size: 12px;
+                font-style: italic;
+                color: #666;
+                margin-top: 15px;
+                border-top: 1px solid #333;
+                padding-top: 10px;
+            }
+            .card-rarity {
+                position: absolute;
+                top: 10px;
+                right: 10px;
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+            }
+            .rarity-common { background: #ccc; box-shadow: 0 0 5px #ccc; }
+            .rarity-uncommon { background: #00ccff; box-shadow: 0 0 5px #00ccff; }
+            .rarity-rare { background: #ffcc00; box-shadow: 0 0 5px #ffcc00; }
+            
+            @keyframes fadeIn {
+                from { opacity: 0; }
+                to { opacity: 1; }
+            }
+        `;
+        document.head.appendChild(style);
+    }
+
+    show() {
+        const upgrades = this.upgradeManager.getRandomUpgrades(3);
+        
+        this.overlay = document.createElement('div');
+        this.overlay.className = 'upgrade-overlay';
+        
+        const title = document.createElement('div');
+        title.className = 'upgrade-title';
+        title.textContent = 'Mutation Imminent';
+        this.overlay.appendChild(title);
+
+        const cardsContainer = document.createElement('div');
+        cardsContainer.className = 'cards-container';
+
+        upgrades.forEach(upgrade => {
+            const card = document.createElement('div');
+            card.className = 'upgrade-card';
+            
+            card.innerHTML = `
+                <div class="card-rarity rarity-${upgrade.rarity}"></div>
+                <div class="card-name">${upgrade.name}</div>
+                <div class="card-desc">${upgrade.description}</div>
+                <div class="card-flavor">"${upgrade.flavor}"</div>
+            `;
+            
+            card.onclick = () => {
+                this.selectUpgrade(upgrade);
+            };
+
+            cardsContainer.appendChild(card);
+        });
+
+        this.overlay.appendChild(cardsContainer);
+        this.container.appendChild(this.overlay);
+    }
+
+    selectUpgrade(upgrade) {
+        this.upgradeManager.applyUpgrade(upgrade);
+        this.hide();
+        if (this.onComplete) this.onComplete();
+    }
+
+    hide() {
+        if (this.overlay) {
+            this.overlay.remove();
+            this.overlay = null;
+        }
+    }
+}
+

@@ -16,15 +16,14 @@ const simulation = new Simulation();
 simulation.setInput(input);
 
 const renderer = new Renderer();
-const ui = new GameUI(simulation);
 
-// Main Update Loop
+// Main Update Loop (wrapped for loop)
 const update = (dt) => {
     simulation.update(dt);
     ui.update();
 };
 
-// Main Render Loop
+// Main Render Loop (wrapped for loop)
 const render = () => {
     stats.begin();
     renderer.draw(simulation.pool);
@@ -33,4 +32,8 @@ const render = () => {
 
 // Start
 const loop = new GameLoop(update, render);
+
+// UI needs access to loop to pause/resume
+const ui = new GameUI(simulation, loop);
+
 loop.start();
