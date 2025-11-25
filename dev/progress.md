@@ -26,11 +26,11 @@ Goal: Establish a modular, high-performance architecture for the swarm engine.
 - **Added Card Selection UI with pause/resume functionality.**
 - **Added "Mutate" dev button to test upgrades.**
 - **Created a set of 6 initial upgrades (Speed, Health, Cohesion, etc.).**
+- **Moved Simulation to Web Worker for performance stability.**
 
 ### Next Steps
-1. Move simulation to Web Worker for higher agent counts (>5k).
-2. Add simple collision resolution (circles) so agents don't stack perfectly on top of each other.
-3. Implement Wave Manager (spawn enemies in waves).
-4. Implement "Scout" or specialized agent types.
+1. Add simple collision resolution (circles) so agents don't stack perfectly on top of each other.
+2. Implement Wave Manager (spawn enemies in waves).
+3. Implement "Scout" or specialized agent types.
 
 

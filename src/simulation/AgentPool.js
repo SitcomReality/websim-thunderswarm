@@ -52,6 +52,16 @@ export class AgentPool {
         this.count--;
     }
 
+    setFromSnapshot(data) {
+        this.count = data.count;
+        this.posX.set(data.posX);
+        this.posY.set(data.posY);
+        this.velX.set(data.velX);
+        this.velY.set(data.velY);
+        this.faction.set(data.faction);
+        this.health.set(data.health);
+    }
+
     clear() {
         this.count = 0;
     }

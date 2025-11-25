@@ -1,8 +1,8 @@
 import { Upgrades } from '../data/Upgrades.js';
 
 export class UpgradeManager {
-    constructor(simulation) {
-        this.simulation = simulation;
+    constructor(simulationBridge) {
+        this.simulationBridge = simulationBridge;
     }
 
     getRandomUpgrades(count = 3) {
@@ -13,6 +13,12 @@ export class UpgradeManager {
 
     applyUpgrade(upgrade) {
         console.log(`Applying upgrade: ${upgrade.name}`);
-        upgrade.apply(this.simulation);
+        // Instead of upgrade.apply(sim), we tell the bridge
+        if (this.simulationBridge.applyUpgradeId) {
+            this.simulationBridge.applyUpgradeId(upgrade.id);
+        } else {
+            // Fallback for non-worker (if ever needed)
+            upgrade.apply(this.simulationBridge);
+        }
     }
 }

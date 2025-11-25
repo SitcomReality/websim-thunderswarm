@@ -23,8 +23,8 @@ export const GameConfig = {
     GRID_CELL_SIZE: 50, // Should be >= max perception radius
 
     // World
-    WORLD_WIDTH: window.innerWidth,
-    WORLD_HEIGHT: window.innerHeight,
+    WORLD_WIDTH: typeof window !== 'undefined' ? window.innerWidth : 1920,
+    WORLD_HEIGHT: typeof window !== 'undefined' ? window.innerHeight : 1080,
 
     // Flocking Defaults
     PERCEPTION_RADIUS: 40,

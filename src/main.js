@@ -1,5 +1,5 @@
 import { GameLoop } from './core/GameLoop.js';
-import { Simulation } from './simulation/Simulation.js';
+import { SimulationBridge } from './core/SimulationBridge.js';
 import { Renderer } from './renderer/Renderer.js';
 import { Input } from './core/Input.js';
 import { GameUI } from './ui/GameUI.js';
@@ -12,7 +12,8 @@ document.body.appendChild(stats.dom);
 
 // Init Systems
 const input = new Input();
-const simulation = new Simulation();
+// Replace direct Simulation with Bridge
+const simulation = new SimulationBridge();
 simulation.setInput(input);
 
 const renderer = new Renderer();
