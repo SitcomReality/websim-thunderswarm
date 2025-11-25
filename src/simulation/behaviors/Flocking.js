@@ -25,6 +25,7 @@ export class Flocking {
         const velY = pool.velY;
         const accX = pool.accX;
         const accY = pool.accY;
+        const faction = pool.faction;
 
         // Local variables for accumulation to avoid object creation
         let alignX, alignY, cohX, cohY, sepX, sepY;
@@ -38,6 +39,9 @@ export class Flocking {
         // Re-use logic
         const callback = (otherIdx, distSq) => {
             if (otherIdx === this.currentIdx) return;
+            
+            // Faction check: Only flock with own kind
+            if (faction[otherIdx] !== this.currentFaction) return;
 
             // Exact distance check (box check was done in grid)
             const dx = posX[otherIdx] - this.currentX;
@@ -72,6 +76,7 @@ export class Flocking {
             total = 0;
 
             this.currentIdx = i;
+            this.currentFaction = faction[i];
             this.currentX = posX[i];
             this.currentY = posY[i];
 

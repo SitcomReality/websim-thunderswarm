@@ -11,7 +11,12 @@ export const GameConfig = {
     AGENT_COLOR: '#00ffcc',
     AGENT_COLOR_FAST: '#ffaa00', // Color for high velocity agents
     AGENT_RADIUS: 2,
-
+    
+    // Factions
+    FACTION_PLAYER: 0,
+    FACTION_ENEMY: 1,
+    ENEMY_COLOR: '#ff4444',
+    
     // Spatial Grid
     GRID_CELL_SIZE: 50, // Should be >= max perception radius
 
@@ -30,6 +35,9 @@ export const GameConfig = {
 
     MAX_SPEED: 150,
     MAX_FORCE: 300,
+    
+    // Enemy Behavior
+    ENEMY_SEEK_FORCE: 400,
 
     // Interaction
     INTERACTION_RADIUS: 200,

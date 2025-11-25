@@ -13,11 +13,11 @@ export class AgentPool {
         this.accX = new Float32Array(capacity);
         this.accY = new Float32Array(capacity);
         
-        // Use TypedArrays for IDs or types if needed later
-        // this.type = new Uint8Array(capacity); 
+        // Faction: 0 = Player, 1 = Enemy
+        this.faction = new Uint8Array(capacity); 
     }
 
-    add(x, y) {
+    add(x, y, faction = 0) {
         if (this.count >= this.capacity) return -1;
         
         const i = this.count++;
@@ -27,6 +27,7 @@ export class AgentPool {
         this.velY[i] = (Math.random() - 0.5) * 100;
         this.accX[i] = 0;
         this.accY[i] = 0;
+        this.faction[i] = faction;
         
         return i;
     }

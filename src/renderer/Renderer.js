@@ -34,33 +34,48 @@ export class Renderer {
         const posY = pool.posY;
         const velX = pool.velX;
         const velY = pool.velY;
+        const faction = pool.faction;
         
         const radius = GameConfig.AGENT_RADIUS;
         const size = radius * 2;
 
-        // Visual Polish: Color by velocity
-        // We do two passes to minimize state changes (fill style)
-        // Pass 1: Slow/Normal agents
-        // Pass 2: Fast agents
-        
+        // Visual Polish: Color by velocity and faction
+        // We optimize by batching draws by color.
+
         const speedThresholdSq = (GameConfig.MAX_SPEED * 0.75) ** 2;
 
+        // 1. Enemies
         ctx.beginPath();
-        ctx.fillStyle = GameConfig.AGENT_COLOR;
+        ctx.fillStyle = GameConfig.ENEMY_COLOR;
         for (let i = 0; i < count; i++) {
-            const vSq = velX[i] * velX[i] + velY[i] * velY[i];
-            if (vSq <= speedThresholdSq) {
+            if (faction[i] === GameConfig.FACTION_ENEMY) {
                 ctx.rect(posX[i] - radius, posY[i] - radius, size, size);
             }
         }
         ctx.fill();
 
+        // 2. Player Normal
+        ctx.beginPath();
+        ctx.fillStyle = GameConfig.AGENT_COLOR;
+        for (let i = 0; i < count; i++) {
+            if (faction[i] === GameConfig.FACTION_PLAYER) {
+                const vSq = velX[i] * velX[i] + velY[i] * velY[i];
+                if (vSq <= speedThresholdSq) {
+                    ctx.rect(posX[i] - radius, posY[i] - radius, size, size);
+                }
+            }
+        }
+        ctx.fill();
+
+        // 3. Player Fast
         ctx.beginPath();
         ctx.fillStyle = GameConfig.AGENT_COLOR_FAST;
         for (let i = 0; i < count; i++) {
-            const vSq = velX[i] * velX[i] + velY[i] * velY[i];
-            if (vSq > speedThresholdSq) {
-                ctx.rect(posX[i] - radius, posY[i] - radius, size, size);
+            if (faction[i] === GameConfig.FACTION_PLAYER) {
+                const vSq = velX[i] * velX[i] + velY[i] * velY[i];
+                if (vSq > speedThresholdSq) {
+                    ctx.rect(posX[i] - radius, posY[i] - radius, size, size);
+                }
             }
         }
         ctx.fill();

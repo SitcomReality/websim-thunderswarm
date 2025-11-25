@@ -18,6 +18,7 @@ export class Interaction {
         const posY = pool.posY;
         const accX = pool.accX;
         const accY = pool.accY;
+        const faction = pool.faction;
 
         const mouseX = input.x;
         const mouseY = input.y;
@@ -26,6 +27,9 @@ export class Interaction {
         const forceVal = attract ? GameConfig.MOUSE_ATTRACT_FORCE : -GameConfig.MOUSE_REPEL_FORCE;
 
         for (let i = 0; i < count; i++) {
+            // Only player responds to mouse
+            if (faction[i] !== GameConfig.FACTION_PLAYER) continue;
+
             const dx = mouseX - posX[i];
             const dy = mouseY - posY[i];
             const distSq = dx * dx + dy * dy;

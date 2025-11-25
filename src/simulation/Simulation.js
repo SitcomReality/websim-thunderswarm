@@ -3,6 +3,7 @@ import { SpatialHash } from './SpatialHash.js';
 import { Integrator } from './physics/Integrator.js';
 import { Flocking } from './behaviors/Flocking.js';
 import { Interaction } from './behaviors/Interaction.js';
+import { EnemyAI } from './behaviors/EnemyAI.js';
 import { GameConfig } from '../config/GameConfig.js';
 
 export class Simulation {
@@ -14,6 +15,7 @@ export class Simulation {
         this.spatialHash = new SpatialHash(this.width, this.height, GameConfig.GRID_CELL_SIZE, this.pool.capacity);
         this.flocking = new Flocking();
         this.interaction = new Interaction();
+        this.enemyAI = new EnemyAI();
         this.input = null; // Will be injected
         
         this.initTestSwarm();
@@ -29,24 +31,67 @@ export class Simulation {
         const startY = this.height / 2;
         const spread = 200;
         
-        // Populate
+        // Populate Players
         for (let i = 0; i < 1500; i++) {
             this.pool.add(
                 startX + (Math.random() - 0.5) * spread,
-                startY + (Math.random() - 0.5) * spread
+                startY + (Math.random() - 0.5) * spread,
+                GameConfig.FACTION_PLAYER
             );
+        }
+
+        // Populate Enemies (Ring or clusters)
+        const enemyCount = 300;
+        for (let i = 0; i < enemyCount; i++) {
+            // Random point on edge of screen
+            let ex, ey;
+            if (Math.random() < 0.5) {
+                ex = Math.random() < 0.5 ? 0 : this.width;
+                ey = Math.random() * this.height;
+            } else {
+                ex = Math.random() * this.width;
+                ey = Math.random() < 0.5 ? 0 : this.height;
+            }
+
+            this.pool.add(ex, ey, GameConfig.FACTION_ENEMY);
         }
     }
 
     update(dt) {
         // 1. Build Spatial Hash
         this.spatialHash.clear();
-        for (let i = 0; i < this.pool.count; i++) {
-            this.spatialHash.add(i, this.pool.posX[i], this.pool.posY[i]);
+        let playerCenterX = 0;
+        let playerCenterY = 0;
+        let playerCount = 0;
+
+        const count = this.pool.count;
+        const posX = this.pool.posX;
+        const posY = this.pool.posY;
+        const faction = this.pool.faction;
+
+        for (let i = 0; i < count; i++) {
+            this.spatialHash.add(i, posX[i], posY[i]);
+
+            // Calculate player centroid for enemies to track
+            if (faction[i] === GameConfig.FACTION_PLAYER) {
+                playerCenterX += posX[i];
+                playerCenterY += posY[i];
+                playerCount++;
+            }
+        }
+
+        if (playerCount > 0) {
+            playerCenterX /= playerCount;
+            playerCenterY /= playerCount;
+        } else {
+            // Fallback if players dead
+            playerCenterX = this.width / 2;
+            playerCenterY = this.height / 2;
         }
 
         // 2. Apply Behaviors
         this.flocking.apply(this.pool, this.spatialHash);
+        this.enemyAI.apply(this.pool, playerCenterX, playerCenterY);
         
         // 2b. Interaction
         if (this.input) {
