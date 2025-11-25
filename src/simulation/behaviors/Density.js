@@ -3,8 +3,8 @@ import { GameConfig } from '../../config/GameConfig.js';
 export class Density {
     // Tunable Parameters
     static GRADIENT_COEFFICIENT = 30.0;     // Strength of density gradient flow (higher = stronger pressure to spread)
-    static EXPANSION_STRENGTH_MULT = 20.0;  // Multiplier for expansion force when overcrowded
-    static EXPANSION_CAP = 1500.0;          // Maximum expansion force magnitude
+    static EXPANSION_STRENGTH_MULT = 10;  // Multiplier for expansion force when overcrowded
+    static EXPANSION_CAP = 1000;          // Maximum expansion force magnitude
     static JITTER_STRENGTH = 1.0;           // Nudge amount for singularity breaking
     
     apply(pool, spatialHash) {
