@@ -6,6 +6,7 @@ import { Interaction } from './behaviors/Interaction.js';
 import { EnemyAI } from './behaviors/EnemyAI.js';
 import { Combat } from './behaviors/Combat.js';
 import { GameConfig } from '../config/GameConfig.js';
+import { CollisionResolution } from './behaviors/CollisionResolution.js';
 
 export class Simulation {
     constructor() {
@@ -18,6 +19,7 @@ export class Simulation {
         this.interaction = new Interaction();
         this.enemyAI = new EnemyAI();
         this.combat = new Combat();
+        this.collisionResolution = new CollisionResolution();
         this.input = null; // Will be injected
         
         this.initTestSwarm();
@@ -100,6 +102,9 @@ export class Simulation {
         if (this.input) {
             this.interaction.apply(this.pool, this.input);
         }
+
+        // 2c. Collision resolution to prevent perfect stacking
+        this.collisionResolution.apply(this.pool, this.spatialHash);
 
         // 3. Integrate Physics
         Integrator.update(this.pool, dt, this.width, this.height);
