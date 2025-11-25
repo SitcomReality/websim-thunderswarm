@@ -37,7 +37,6 @@ export class WaveManager {
         // This avoids situations where a new wave starts but no enemies ever appear
         if (this.enemiesSpawnedThisWave < this.maxEnemiesPerWave) {
             this.spawnEnemy();
-            this.enemiesSpawnedThisWave++;
         }
     }
 
@@ -102,6 +101,9 @@ export class WaveManager {
 
         const pos = this.simulation.terrain.getRandomOpenPoint(spawnCenterX, spawnCenterY, spawnRadius);
         this.simulation.pool.add(pos.x, pos.y, GameConfig.FACTION_ENEMY, GameConfig.AGENT_TYPE_SOLDIER);
+
+        // Increment spawned counter here to keep all spawn paths consistent
+        this.enemiesSpawnedThisWave = (this.enemiesSpawnedThisWave || 0) + 1;
     }
 
     updateWaveProgress() {
