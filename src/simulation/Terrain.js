@@ -77,6 +77,40 @@ export class Terrain {
 
         // Enemy Right: Center-ish Right
         this.clearZone(this.width * 0.85, this.height * 0.5, 300);
+
+        // 5. Enforce minimum 2-cell thickness: Every wall must have at least one
+        // neighbor on each axis (vertical AND horizontal)
+        let changed = true;
+        let iterations = 0;
+        const maxIterations = 10;
+
+        while (changed && iterations < maxIterations) {
+            changed = false;
+            iterations++;
+
+            for (let y = 1; y < this.rows - 1; y++) {
+                for (let x = 1; x < this.cols - 1; x++) {
+                    const idx = y * this.cols + x;
+                    if (this.grid[idx] === 1) { // It's a wall
+                        // Check for vertical neighbors (up or down)
+                        const hasVerticalNeighbor = 
+                            this.grid[idx - this.cols] === 1 || // Up
+                            this.grid[idx + this.cols] === 1;   // Down
+
+                        // Check for horizontal neighbors (left or right)
+                        const hasHorizontalNeighbor =
+                            this.grid[idx - 1] === 1 || // Left
+                            this.grid[idx + 1] === 1;   // Right
+
+                        // Remove wall if it doesn't satisfy both conditions
+                        if (!hasVerticalNeighbor || !hasHorizontalNeighbor) {
+                            this.grid[idx] = 0;
+                            changed = true;
+                        }
+                    }
+                }
+            }
+        }
     }
 
     clearZone(cx, cy, radius) {
