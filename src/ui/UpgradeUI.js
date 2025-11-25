@@ -1,8 +1,9 @@
 export class UpgradeUI {
-    constructor(container, upgradeManager, onComplete) {
+    constructor(container, upgradeManager, onComplete, onInterstitial) {
         this.container = container;
         this.upgradeManager = upgradeManager;
         this.onComplete = onComplete; // Callback to resume game
+        this.onInterstitial = onInterstitial; // Callback to reset map/players
         this.overlay = null;
         
         this.injectStyles();
@@ -30,6 +31,9 @@ export class UpgradeUI {
                 animation: fadeIn 0.5s ease;
                 background: rgba(0, 0, 0, 0.9);
             }
+            .upgrade-overlay.interstitial-overlay {
+                animation: fadeIn 0.3s ease;
+            }
             .celebration-message {
                 font-size: 72px;
                 font-weight: bold;
@@ -38,6 +42,16 @@ export class UpgradeUI {
                 letter-spacing: 8px;
                 text-shadow: 0 0 20px #00ffcc, 0 0 40px #00ffcc;
                 animation: celebrationPulse 1.5s ease-in-out;
+                pointer-events: none;
+            }
+            .interstitial-message {
+                font-size: 64px;
+                font-weight: bold;
+                color: #fff;
+                text-transform: uppercase;
+                letter-spacing: 6px;
+                text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+                animation: interstitialPulse 1.2s ease-in-out;
                 pointer-events: none;
             }
             .upgrade-title {
@@ -122,6 +136,11 @@ export class UpgradeUI {
             @keyframes celebrationPulse {
                 0% { opacity: 0; transform: scale(0.5); }
                 50% { opacity: 1; transform: scale(1.1); }
+                100% { opacity: 1; transform: scale(1); }
+            }
+            @keyframes interstitialPulse {
+                0% { opacity: 0; transform: scale(0.8); }
+                50% { opacity: 1; transform: scale(1.05); }
                 100% { opacity: 1; transform: scale(1); }
             }
         `;
@@ -211,8 +230,50 @@ export class UpgradeUI {
 
     selectUpgrade(upgrade) {
         this.upgradeManager.applyUpgrade(upgrade);
-        this.hide();
-        if (this.onComplete) this.onComplete();
+        this.showInterstitial();
+    }
+
+    showInterstitial() {
+        if (!this.overlay) return;
+        
+        this.overlay.style.animation = 'fadeOut 0.3s ease forwards';
+        
+        setTimeout(() => {
+            if (this.overlay) {
+                this.overlay.remove();
+            }
+            
+            this.overlay = document.createElement('div');
+            this.overlay.className = 'upgrade-overlay interstitial-overlay';
+            
+            const message = document.createElement('div');
+            message.className = 'interstitial-message';
+            message.textContent = 'WAVE INCOMING';
+            
+            this.overlay.appendChild(message);
+            this.container.appendChild(this.overlay);
+            
+            // Call the interstitial callback to reset map and players
+            if (this.onInterstitial) {
+                this.onInterstitial();
+            }
+            
+            // After 2 seconds, fade out and resume
+            setTimeout(() => {
+                this.transitionFromInterstitial();
+            }, 2000);
+        }, 300);
+    }
+
+    transitionFromInterstitial() {
+        if (!this.overlay) return;
+        
+        this.overlay.style.animation = 'fadeOut 0.4s ease forwards';
+        
+        setTimeout(() => {
+            this.hide();
+            if (this.onComplete) this.onComplete();
+        }, 400);
     }
 
     hide() {

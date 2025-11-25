@@ -72,6 +72,12 @@ export class SimulationBridge {
         this.input = input;
     }
 
+    regenerateMap() {
+        this.worker.postMessage({
+            type: 'REGENERATE_MAP'
+        });
+    }
+
     update(dt) {
         this.accumulatedTime += dt;
 
@@ -107,12 +113,6 @@ export class SimulationBridge {
         this.worker.postMessage({
             type: 'UPGRADE',
             payload: { id }
-        });
-
-        // Also request a map regeneration in the worker so the terrain updates immediately
-        // and the next wave will spawn on the new map.
-        this.worker.postMessage({
-            type: 'REGENERATE_MAP'
         });
     }
 

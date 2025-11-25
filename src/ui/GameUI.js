@@ -18,9 +18,11 @@ export class GameUI {
         const container = document.getElementById('ui-layer');
         if (!container) return;
 
-        // Init Upgrade UI Wrapper
+        // Init Upgrade UI Wrapper with interstitial callback
         this.upgradeUI = new UpgradeUI(document.body, this.upgradeManager, () => {
             this.gameLoop.resume();
+        }, () => {
+            this.prepareNextWave();
         });
 
         // Button Configs
@@ -86,6 +88,31 @@ export class GameUI {
     triggerUpgrade() {
         this.gameLoop.pause();
         this.upgradeUI.show();
+    }
+
+    prepareNextWave() {
+        // This is called during the interstitial screen
+        // Regenerate map and reset players
+        this.simulation.regenerateMap();
+        this.resetPlayerParticles();
+    }
+
+    resetPlayerParticles() {
+        const pool = this.simulation.pool;
+        
+        // Remove all agents (player and enemy)
+        pool.clear();
+        
+        // Spawn fresh player particles at left spawn zone
+        const spawnCenterX = this.simulation.width * 0.15;
+        const spawnCenterY = this.simulation.height * 0.5;
+        const spawnRadius = 250;
+        const targetPlayerCount = 1000;
+
+        for (let i = 0; i < targetPlayerCount; i++) {
+            const pos = this.simulation.terrain.getRandomOpenPoint(spawnCenterX, spawnCenterY, spawnRadius);
+            pool.add(pos.x, pos.y, GameConfig.FACTION_PLAYER, GameConfig.AGENT_TYPE_SOLDIER);
+        }
     }
 
     update() {
