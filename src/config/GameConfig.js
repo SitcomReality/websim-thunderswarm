@@ -78,5 +78,9 @@ export const GameConfig = {
     // Interaction
     INTERACTION_RADIUS: 200,
     MOUSE_ATTRACT_FORCE: 1000,
-    MOUSE_REPEL_FORCE: 2000
+    MOUSE_REPEL_FORCE: 2000,
+
+    // Density control (prevent particle singularities)
+    MAX_AGENTS_PER_CELL: 25,       // Soft cap per spatial cell
+    DENSITY_PUSH_FORCE: 1500       // Outward force applied in overcrowded cells
 };

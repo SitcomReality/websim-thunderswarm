@@ -10,6 +10,7 @@ import { Terrain } from './Terrain.js';
 import { GameConfig } from '../config/GameConfig.js';
 import { WaveManager } from './WaveManager.js';
 import { Abilities } from './behaviors/Abilities.js';
+import { Density } from './behaviors/Density.js';
 
 export class Simulation {
     constructor() {
@@ -25,6 +26,7 @@ export class Simulation {
         this.combat = new Combat();
         this.collision = new Collision();
         this.abilities = new Abilities();
+        this.density = new Density();
         this.waveManager = new WaveManager(this);
         this.input = null;
         
@@ -89,7 +91,10 @@ export class Simulation {
             this.interaction.apply(this.pool, this.input, this.spatialHash);
         }
 
-        // 2c. Resolve Collision (Pre-Integration to prevent stacking)
+        // 2c. Density resolution to break up overcrowded cells
+        this.density.apply(this.pool, this.spatialHash);
+
+        // 2d. Resolve Collision (Pre-Integration to prevent stacking)
         this.collision.apply(this.pool, this.spatialHash);
 
         // 3. Integrate Physics
