@@ -44,11 +44,16 @@ function init(config) {
         simulation = new Simulation();
         console.log('[Worker] Simulation created, pool count:', simulation.pool.count);
         
+        console.log('[Worker] Sending initial RENDER state...');
         sendState();
+        
+        console.log('[Worker] Sending initial TERRAIN data...');
         sendTerrain();
-        console.log('[Worker] Initial state and terrain sent');
+        
+        console.log('[Worker] Initial setup complete.');
     } catch (err) {
         console.error('[Worker] Simulation creation failed:', err);
+        self.postMessage({ type: 'ERROR', payload: { message: `Simulation init failed: ${err.message}` } });
         throw err;
     }
 }
@@ -66,39 +71,52 @@ function step(dt, input) {
 
 function sendTerrain() {
     const terrain = simulation.terrain;
-    console.log('[Worker] Sending terrain:', terrain.cols, 'x', terrain.rows);
     
+    const gridSlice = terrain.grid.slice(); 
+
     self.postMessage({
         type: 'TERRAIN',
         payload: {
             cols: terrain.cols,
             rows: terrain.rows,
             cellSize: terrain.cellSize,
-            grid: terrain.grid
+            grid: gridSlice
         }
-    });
+    }, [gridSlice.buffer]);
 }
 
 function sendState(updateResult = {}) {
     const pool = simulation.pool;
+    const count = pool.count;
     const waveState = updateResult.waveState || simulation.waveManager.getWaveState();
 
-    console.log('[Worker] Sending state: pool.count=', pool.count, 'waveState=', waveState);
+    const posX = pool.posX.slice(0, count);
+    const posY = pool.posY.slice(0, count);
+    const velX = pool.velX.slice(0, count);
+    const velY = pool.velY.slice(0, count);
+    const faction = pool.faction.slice(0, count);
+    const health = pool.health.slice(0, count);
+    
+    const data = {
+        count: count,
+        posX, posY, velX, velY, faction, health,
+        waveComplete: updateResult.waveComplete,
+        waveState: waveState
+    };
+    
+    const transfers = [
+        posX.buffer, 
+        posY.buffer, 
+        velX.buffer, 
+        velY.buffer, 
+        faction.buffer, 
+        health.buffer
+    ];
 
     self.postMessage({
         type: 'RENDER',
-        payload: {
-            count: pool.count,
-            posX: pool.posX.slice(0, pool.count),
-            posY: pool.posY.slice(0, pool.count),
-            velX: pool.velX.slice(0, pool.count),
-            velY: pool.velY.slice(0, pool.count),
-            faction: pool.faction.slice(0, pool.count),
-            health: pool.health.slice(0, pool.count),
-            waveComplete: updateResult.waveComplete,
-            waveState: waveState
-        }
-    });
+        payload: data
+    }, transfers);
 }
 
 function applyUpgrade(id) {
