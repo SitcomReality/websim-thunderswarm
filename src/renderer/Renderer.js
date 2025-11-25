@@ -168,7 +168,7 @@ export class Renderer {
             for (let brightnessLevel = 0; brightnessLevel < 8; brightnessLevel++) {
                 // Draw players at this type and brightness level
                 ctx.fillStyle = this.playerColorPalettes[typeId][brightnessLevel];
-                ctx.beginPath();
+                // Use fillRect per-agent to ensure draws aren't lost by path batching
                 for (let i = 0; i < count; i++) {
                     if (faction[i] === GameConfig.FACTION_PLAYER && type[i] === typeId) {
                         const typeStat = GameConfig.AGENT_TYPE_STATS[typeId];
@@ -177,15 +177,13 @@ export class Renderer {
                         const level = Math.max(0, Math.min(7, Math.floor(healthRatio * 8)));
                         if (level === brightnessLevel) {
                             const drawRadius = radius * typeStat.radiusMult;
-                            ctx.rect(posX[i] - drawRadius, posY[i] - drawRadius, drawRadius * 2, drawRadius * 2);
+                            ctx.fillRect(posX[i] - drawRadius, posY[i] - drawRadius, drawRadius * 2, drawRadius * 2);
                         }
                     }
                 }
-                ctx.fill();
 
                 // Draw enemies at this type and brightness level
                 ctx.fillStyle = this.enemyColorPalettes[typeId][brightnessLevel];
-                ctx.beginPath();
                 for (let i = 0; i < count; i++) {
                     if (faction[i] === GameConfig.FACTION_ENEMY && type[i] === typeId) {
                         const typeStat = GameConfig.AGENT_TYPE_STATS[typeId];
@@ -194,11 +192,10 @@ export class Renderer {
                         const level = Math.max(0, Math.min(7, Math.floor(healthRatio * 8)));
                         if (level === brightnessLevel) {
                             const drawRadius = radius * typeStat.radiusMult;
-                            ctx.rect(posX[i] - drawRadius, posY[i] - drawRadius, drawRadius * 2, drawRadius * 2);
+                            ctx.fillRect(posX[i] - drawRadius, posY[i] - drawRadius, drawRadius * 2, drawRadius * 2);
                         }
                     }
                 }
-                ctx.fill();
             }
         }
     }
