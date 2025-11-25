@@ -1,0 +1,53 @@
+import { GameConfig } from '../../config/GameConfig.js';
+
+export class Combat {
+    constructor() {
+        // Distance at which collision damage occurs (touching)
+        // 2 * AGENT_RADIUS
+        const diameter = GameConfig.AGENT_RADIUS * 2;
+        this.collisionDistSq = diameter * diameter;
+    }
+
+    apply(pool, spatialHash) {
+        const count = pool.count;
+        const posX = pool.posX;
+        const posY = pool.posY;
+        const faction = pool.faction;
+        const health = pool.health;
+
+        const damage = GameConfig.COLLISION_DAMAGE;
+
+        // Callback reused
+        const callback = (otherIdx, distSq) => {
+            if (otherIdx === this.currentIdx) return;
+
+            // Only interact with enemies
+            if (faction[otherIdx] === this.currentFaction) return;
+
+            // Accurate Distance Check
+            const dx = posX[otherIdx] - this.currentX;
+            const dy = posY[otherIdx] - this.currentY;
+            const dSq = dx * dx + dy * dy;
+
+            if (dSq < this.collisionDistSq) {
+                this.accumulatedDamage += damage;
+            }
+        };
+
+        const queryRadius = GameConfig.AGENT_RADIUS * 2;
+
+        for (let i = 0; i < count; i++) {
+            this.currentIdx = i;
+            this.currentFaction = faction[i];
+            this.currentX = posX[i];
+            this.currentY = posY[i];
+            this.accumulatedDamage = 0;
+
+            spatialHash.query(this.currentX, this.currentY, queryRadius, callback);
+
+            if (this.accumulatedDamage > 0) {
+                health[i] -= this.accumulatedDamage;
+            }
+        }
+    }
+}

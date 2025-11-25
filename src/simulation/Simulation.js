@@ -4,6 +4,7 @@ import { Integrator } from './physics/Integrator.js';
 import { Flocking } from './behaviors/Flocking.js';
 import { Interaction } from './behaviors/Interaction.js';
 import { EnemyAI } from './behaviors/EnemyAI.js';
+import { Combat } from './behaviors/Combat.js';
 import { GameConfig } from '../config/GameConfig.js';
 
 export class Simulation {
@@ -16,6 +17,7 @@ export class Simulation {
         this.flocking = new Flocking();
         this.interaction = new Interaction();
         this.enemyAI = new EnemyAI();
+        this.combat = new Combat();
         this.input = null; // Will be injected
         
         this.initTestSwarm();
@@ -92,6 +94,7 @@ export class Simulation {
         // 2. Apply Behaviors
         this.flocking.apply(this.pool, this.spatialHash);
         this.enemyAI.apply(this.pool, playerCenterX, playerCenterY);
+        this.combat.apply(this.pool, this.spatialHash);
         
         // 2b. Interaction
         if (this.input) {
@@ -100,5 +103,23 @@ export class Simulation {
 
         // 3. Integrate Physics
         Integrator.update(this.pool, dt, this.width, this.height);
+
+        // 4. Resolve Deaths
+        this.removeDeadAgents();
+    }
+
+    removeDeadAgents() {
+        const pool = this.pool;
+        const health = pool.health;
+        
+        // Iterate and remove dead. 
+        // We iterate forward, but if we remove an item, we must decrement i 
+        // to check the swapped item that moved into the current slot.
+        for (let i = 0; i < pool.count; i++) {
+            if (health[i] <= 0) {
+                pool.remove(i);
+                i--; 
+            }
+        }
     }
 }

@@ -15,6 +15,9 @@ export class AgentPool {
         
         // Faction: 0 = Player, 1 = Enemy
         this.faction = new Uint8Array(capacity); 
+        
+        // Health
+        this.health = new Float32Array(capacity);
     }
 
     add(x, y, faction = 0) {
@@ -28,8 +31,25 @@ export class AgentPool {
         this.accX[i] = 0;
         this.accY[i] = 0;
         this.faction[i] = faction;
+        this.health[i] = GameConfig.AGENT_HEALTH;
         
         return i;
+    }
+
+    // Swap-remove to keep array packed
+    remove(i) {
+        const last = this.count - 1;
+        if (i !== last) {
+            this.posX[i] = this.posX[last];
+            this.posY[i] = this.posY[last];
+            this.velX[i] = this.velX[last];
+            this.velY[i] = this.velY[last];
+            this.accX[i] = this.accX[last];
+            this.accY[i] = this.accY[last];
+            this.faction[i] = this.faction[last];
+            this.health[i] = this.health[last];
+        }
+        this.count--;
     }
 
     clear() {

@@ -32,19 +32,19 @@ export class Renderer {
         const count = pool.count;
         const posX = pool.posX;
         const posY = pool.posY;
-        const velX = pool.velX;
-        const velY = pool.velY;
+        const health = pool.health;
         const faction = pool.faction;
         
         const radius = GameConfig.AGENT_RADIUS;
         const size = radius * 2;
 
-        // Visual Polish: Color by velocity and faction
+        // Visual Polish: Color by Health and Faction
         // We optimize by batching draws by color.
 
-        const speedThresholdSq = (GameConfig.MAX_SPEED * 0.75) ** 2;
+        const hThresholdMed = GameConfig.AGENT_HEALTH * 0.66;
+        const hThresholdLow = GameConfig.AGENT_HEALTH * 0.33;
 
-        // 1. Enemies
+        // 1. Enemies (Red)
         ctx.beginPath();
         ctx.fillStyle = GameConfig.ENEMY_COLOR;
         for (let i = 0; i < count; i++) {
@@ -54,28 +54,32 @@ export class Renderer {
         }
         ctx.fill();
 
-        // 2. Player Normal
+        // 2. Player High Health (Green)
         ctx.beginPath();
         ctx.fillStyle = GameConfig.AGENT_COLOR;
         for (let i = 0; i < count; i++) {
-            if (faction[i] === GameConfig.FACTION_PLAYER) {
-                const vSq = velX[i] * velX[i] + velY[i] * velY[i];
-                if (vSq <= speedThresholdSq) {
-                    ctx.rect(posX[i] - radius, posY[i] - radius, size, size);
-                }
+            if (faction[i] === GameConfig.FACTION_PLAYER && health[i] > hThresholdMed) {
+                ctx.rect(posX[i] - radius, posY[i] - radius, size, size);
             }
         }
         ctx.fill();
 
-        // 3. Player Fast
+        // 3. Player Medium Health (Yellow)
         ctx.beginPath();
-        ctx.fillStyle = GameConfig.AGENT_COLOR_FAST;
+        ctx.fillStyle = GameConfig.AGENT_COLOR_MED;
         for (let i = 0; i < count; i++) {
-            if (faction[i] === GameConfig.FACTION_PLAYER) {
-                const vSq = velX[i] * velX[i] + velY[i] * velY[i];
-                if (vSq > speedThresholdSq) {
-                    ctx.rect(posX[i] - radius, posY[i] - radius, size, size);
-                }
+            if (faction[i] === GameConfig.FACTION_PLAYER && health[i] <= hThresholdMed && health[i] > hThresholdLow) {
+                ctx.rect(posX[i] - radius, posY[i] - radius, size, size);
+            }
+        }
+        ctx.fill();
+
+        // 4. Player Low Health (Orange/Reddish)
+        ctx.beginPath();
+        ctx.fillStyle = GameConfig.AGENT_COLOR_LOW;
+        for (let i = 0; i < count; i++) {
+            if (faction[i] === GameConfig.FACTION_PLAYER && health[i] <= hThresholdLow) {
+                ctx.rect(posX[i] - radius, posY[i] - radius, size, size);
             }
         }
         ctx.fill();

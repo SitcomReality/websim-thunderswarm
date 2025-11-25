@@ -9,6 +9,8 @@ export const GameConfig = {
     // Rendering
     BG_COLOR: '#111111',
     AGENT_COLOR: '#00ffcc',
+    AGENT_COLOR_MED: '#ccff00', // Health 33-66%
+    AGENT_COLOR_LOW: '#ffaa00', // Health < 33%
     AGENT_COLOR_FAST: '#ffaa00', // Color for high velocity agents
     AGENT_RADIUS: 2,
     
@@ -38,6 +40,10 @@ export const GameConfig = {
     
     // Enemy Behavior
     ENEMY_SEEK_FORCE: 400,
+
+    // Combat
+    AGENT_HEALTH: 50,
+    COLLISION_DAMAGE: 1.0, // Damage per frame of contact
 
     // Interaction
     INTERACTION_RADIUS: 200,
