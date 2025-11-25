@@ -15,15 +15,19 @@ export class Collision {
         
         const minDst = this.diameter;
         const minDstSq = this.diameterSq;
-        const maxChecks = GameConfig.MAX_COLLISION_CHECKS || 10;
+        const maxChecks = GameConfig.MAX_COLLISION_CHECKS || 20;
+        const maxScans = GameConfig.MAX_COLLISION_SCANS || 200;
         
         let checks = 0;
+        let scans = 0;
 
         // Callback for spatial hash query
-        const callback = (otherIdx, distSq) => {
-            if (checks >= maxChecks) return true; // Stop searching if we've checked enough neighbors
-            checks++;
+        const callback = (otherIdx, limitSq) => {
+            if (checks >= maxChecks) return true; // Stop searching if we've resolved enough
             
+            scans++;
+            if (scans >= maxScans) return true; // Stop searching if checking too many non-colliders
+
             if (otherIdx === this.currentIdx) return;
             
             // Re-calc exact distance because spatial hash is coarse
@@ -31,22 +35,34 @@ export class Collision {
             const dy = posY[otherIdx] - this.currentY;
             const dSq = dx * dx + dy * dy;
 
-            if (dSq > 0 && dSq < minDstSq) {
-                const dist = Math.sqrt(dSq);
-                
-                // Calculate penetration depth
-                const penetration = minDst - dist;
-                
-                // Normal vector
-                const nx = dx / dist;
-                const ny = dy / dist;
+            // Check collision
+            if (dSq < minDstSq) {
+                // We found a collision, so we count it towards resolutions
+                checks++;
 
-                // Move 'current' agent away by half penetration (sharing the displacement)
-                const move = penetration * 0.5;
-                
-                // Accumulate displacement
-                this.accumDX -= nx * move;
-                this.accumDY -= ny * move;
+                if (dSq > 0) {
+                    const dist = Math.sqrt(dSq);
+                    
+                    // Calculate penetration depth
+                    const penetration = minDst - dist;
+                    
+                    // Normal vector
+                    const nx = dx / dist;
+                    const ny = dy / dist;
+
+                    // Move 'current' agent away by half penetration (sharing the displacement)
+                    const move = penetration * 0.5;
+                    
+                    // Accumulate displacement
+                    this.accumDX -= nx * move;
+                    this.accumDY -= ny * move;
+                } else {
+                    // Exact overlap (Singularity): Apply random jitter
+                    const angle = Math.random() * Math.PI * 2;
+                    const nudge = 0.1;
+                    this.accumDX += Math.cos(angle) * nudge;
+                    this.accumDY += Math.sin(angle) * nudge;
+                }
             }
         };
 
@@ -57,14 +73,17 @@ export class Collision {
             this.accumDX = 0;
             this.accumDY = 0;
             checks = 0;
+            scans = 0;
 
             // Query spatial hash for neighbors
             spatialHash.query(this.currentX, this.currentY, minDst, callback);
 
             // Apply displacement immediately (iterative solver)
             // This helps break symmetries in the same frame
-            posX[i] += this.accumDX;
-            posY[i] += this.accumDY;
+            if (this.accumDX !== 0 || this.accumDY !== 0) {
+                posX[i] += this.accumDX;
+                posY[i] += this.accumDY;
+            }
         }
     }
 }

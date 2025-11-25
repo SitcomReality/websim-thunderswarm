@@ -48,7 +48,8 @@ export const GameConfig = {
     MAX_COMBAT_CHECKS: 15, // Optimization: Stop looking for collisions after checking this many neighbors
 
     // Collision Resolution
-    MAX_COLLISION_CHECKS: 10, 
+    MAX_COLLISION_CHECKS: 20, // Max number of collisions to resolve per agent
+    MAX_COLLISION_SCANS: 200, // Max number of neighbors to check (performance cap)
 
     // Interaction
     INTERACTION_RADIUS: 200,
