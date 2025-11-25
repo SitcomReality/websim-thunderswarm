@@ -1,7 +1,7 @@
 import { GameConfig } from '../../config/GameConfig.js';
 
 export class Integrator {
-    static update(pool, dt, width, height) {
+    static update(pool, dt, width, height, terrain) {
         const count = pool.count;
         const posX = pool.posX;
         const posY = pool.posY;
@@ -30,19 +30,46 @@ export class Integrator {
                 velY[i] *= scale;
             }
 
-            // Apply velocity to position
-            posX[i] += velX[i] * dt;
-            posY[i] += velY[i] * dt;
+            // Calculate next position
+            let nextX = posX[i] + velX[i] * dt;
+            let nextY = posY[i] + velY[i] * dt;
 
             // Reset acceleration
             accX[i] = 0;
             accY[i] = 0;
 
-            // Simple bounce bounds
-            if (posX[i] < 0) { posX[i] = 0; velX[i] *= -1; }
-            if (posX[i] > width) { posX[i] = width; velX[i] *= -1; }
-            if (posY[i] < 0) { posY[i] = 0; velY[i] *= -1; }
-            if (posY[i] > height) { posY[i] = height; velY[i] *= -1; }
+            // Terrain Collision (Walls)
+            if (terrain && terrain.isWall(nextX, nextY)) {
+                // Simple bounce: Check X and Y independently to determine normal roughly
+                const isWallX = terrain.isWall(nextX, posY[i]);
+                const isWallY = terrain.isWall(posX[i], nextY);
+                
+                if (isWallX) {
+                    velX[i] *= -0.8; // Bounce with energy loss
+                    nextX = posX[i]; // Stay at previous valid X
+                }
+                if (isWallY) {
+                    velY[i] *= -0.8;
+                    nextY = posY[i];
+                }
+                
+                // If checking independent axes didn't trigger (e.g. diagonal corner case), bounce both
+                if (!isWallX && !isWallY) {
+                    velX[i] *= -0.8;
+                    velY[i] *= -0.8;
+                    nextX = posX[i];
+                    nextY = posY[i];
+                }
+            }
+
+            // Screen Bounds (Backup, though Terrain should handle edges)
+            if (nextX < 0) { nextX = 0; velX[i] *= -1; }
+            if (nextX > width) { nextX = width; velX[i] *= -1; }
+            if (nextY < 0) { nextY = 0; velY[i] *= -1; }
+            if (nextY > height) { nextY = height; velY[i] *= -1; }
+            
+            posX[i] = nextX;
+            posY[i] = nextY;
         }
     }
 }

@@ -1,0 +1,109 @@
+import SimplexNoise from 'simplex-noise';
+import { GameConfig } from '../config/GameConfig.js';
+
+export class Terrain {
+    constructor(width, height) {
+        this.width = width;
+        this.height = height;
+        this.cellSize = GameConfig.TERRAIN_CELL_SIZE;
+        this.cols = Math.ceil(width / this.cellSize);
+        this.rows = Math.ceil(height / this.cellSize);
+        this.grid = new Uint8Array(this.cols * this.rows); // 1 = Wall, 0 = Empty
+    }
+
+    generate(seed = Math.random()) {
+        // Create a SimplexNoise instance. The library expects a random function;
+        // providing a simple seeded constant function is acceptable for deterministic behaviour here.
+        const simplex = new SimplexNoise(() => seed);
+        const noise2D = simplex.noise2D.bind(simplex);
+
+        // Settings for "Cavities and Caverns"
+        // Lower scale = larger caves
+        const scale = 0.003; 
+
+        // Reset grid
+        this.grid.fill(0);
+
+        for (let y = 0; y < this.rows; y++) {
+            for (let x = 0; x < this.cols; x++) {
+                // World coords
+                const wx = x * this.cellSize;
+                const wy = y * this.cellSize;
+
+                // 1. Force walls at edges (Border)
+                if (x <= 1 || x >= this.cols - 2 || y <= 1 || y >= this.rows - 2) {
+                    this.grid[y * this.cols + x] = 1;
+                    continue;
+                }
+
+                // 2. Noise generation
+                // Primary low frequency for big caves
+                let val = noise2D(wx * scale, wy * scale);
+                // Secondary higher frequency for roughness
+                val += 0.5 * noise2D(wx * scale * 2.5, wy * scale * 2.5);
+
+                // Threshold: > 0.4 becomes wall
+                // Adjusting this controls open-ness. 
+                // Higher threshold = more open space, fewer walls.
+                if (val > 0.4) {
+                    this.grid[y * this.cols + x] = 1;
+                }
+            }
+        }
+
+        // 3. Clear Spawn Zones
+        // Player Left: Center-ish Left
+        this.clearZone(this.width * 0.15, this.height * 0.5, 300);
+
+        // Enemy Right: Center-ish Right
+        this.clearZone(this.width * 0.85, this.height * 0.5, 300);
+    }
+
+    clearZone(cx, cy, radius) {
+        // Clear a circular area in the grid
+        const centerCol = Math.floor(cx / this.cellSize);
+        const centerRow = Math.floor(cy / this.cellSize);
+        const radiusCells = Math.ceil(radius / this.cellSize);
+        const rSq = radiusCells * radiusCells;
+
+        for (let r = -radiusCells; r <= radiusCells; r++) {
+            for (let c = -radiusCells; c <= radiusCells; c++) {
+                if (r*r + c*c <= rSq) {
+                    const gy = centerRow + r;
+                    const gx = centerCol + c;
+                    if (gx >= 0 && gx < this.cols && gy >= 0 && gy < this.rows) {
+                        this.grid[gy * this.cols + gx] = 0;
+                    }
+                }
+            }
+        }
+    }
+
+    isWall(x, y) {
+        if (x < 0 || x >= this.width || y < 0 || y >= this.height) return true;
+
+        const gx = Math.floor(x / this.cellSize);
+        const gy = Math.floor(y / this.cellSize);
+
+        if (gx < 0 || gx >= this.cols || gy < 0 || gy >= this.rows) return true;
+
+        return this.grid[gy * this.cols + gx] === 1;
+    }
+
+    // Helper to find valid spawn points within a radius
+    getRandomOpenPoint(centerX, centerY, radius) {
+        let attempts = 0;
+        while (attempts < 50) {
+            const r = Math.random() * radius;
+            const theta = Math.random() * Math.PI * 2;
+            const x = centerX + Math.cos(theta) * r;
+            const y = centerY + Math.sin(theta) * r;
+
+            if (!this.isWall(x, y)) {
+                return { x, y };
+            }
+            attempts++;
+        }
+        return { x: centerX, y: centerY }; // Fallback
+    }
+}

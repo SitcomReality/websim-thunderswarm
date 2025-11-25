@@ -32,18 +32,49 @@ function init(config) {
     
     // Initial sync
     sendState();
+    sendTerrain(); // Send initial map
 }
 
 function step(dt, input) {
     if (input) simulation.setInput(input);
     
     const result = simulation.update(dt);
+    
+    // Check if wave changed or map regenerated (rudimentary check)
+    // Ideally Simulation returns a flag if map changed. 
+    // For now, let's assume if wave number changed in waveState, we might need to resend, 
+    // but actually WaveManager calls regenerateMap() at start of wave.
+    // Let's rely on explicit flag in result or just send it if waveActive changed to true?
+    // Safer: Simulation.update returns 'mapChanged' flag.
+    
     sendState(result);
+    if (result.mapChanged) {
+        sendTerrain();
+    }
+}
+
+function sendTerrain() {
+    const terrain = simulation.terrain;
+    // We clone the grid to avoid transfer issues if we don't want to transfer ownership,
+    // or just send as copy.
+    self.postMessage({
+        type: 'TERRAIN',
+        payload: {
+            cols: terrain.cols,
+            rows: terrain.rows,
+            cellSize: terrain.cellSize,
+            grid: terrain.grid // Uint8Array
+        }
+    });
 }
 
 function sendState(updateResult = {}) {
     const pool = simulation.pool;
-    
+
+    // Ensure we always include a current waveState (fall back to simulation.waveManager)
+    const waveState = updateResult.waveState || (simulation && simulation.waveManager ? simulation.waveManager.getWaveState() : undefined);
+    const waveComplete = (typeof updateResult.waveComplete !== 'undefined') ? updateResult.waveComplete : false;
+
     self.postMessage({
         type: 'RENDER',
         payload: {
@@ -54,8 +85,8 @@ function sendState(updateResult = {}) {
             velY: pool.velY,
             faction: pool.faction,
             health: pool.health,
-            waveComplete: updateResult.waveComplete,
-            waveState: updateResult.waveState
+            waveComplete: waveComplete,
+            waveState: waveState
         }
     });
 }
