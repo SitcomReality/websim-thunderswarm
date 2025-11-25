@@ -32,6 +32,7 @@ Goal: Establish a modular, high-performance architecture for the swarm engine.
 - **Implemented Collision Resolution behavior to prevent stacking.**
 - **Implemented Wave Manager to spawn enemies in waves with scaling difficulty.**
 - **Implemented Rogue-lite Progression: Upgrades trigger automatically between waves.**
+- **Fixed critical bug: Resolved Web Worker module import crash (Simplex Noise) causing "Wave 0" stall.**
 
 ### Next Steps
 1. Implement "Scout" or specialized agent types.

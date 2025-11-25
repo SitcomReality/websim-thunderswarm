@@ -1,4 +1,4 @@
-import { createNoise2D } from 'simplex-noise';
+import { createNoise2D } from 'https://esm.sh/simplex-noise@4.0.1';
 import { GameConfig } from '../config/GameConfig.js';
 
 export class Terrain {
@@ -11,8 +11,10 @@ export class Terrain {
         this.grid = new Uint8Array(this.cols * this.rows); // 1 = Wall, 0 = Empty
     }
 
-    generate(seed = Math.random()) {
-        const noise2D = createNoise2D(() => seed); // Use seed
+    generate(seed) {
+        // Use default Math.random for now to ensure valid noise distribution
+        // (passing a constant function to createNoise2D can result in poor permutations)
+        const noise2D = createNoise2D(); 
 
         // Settings for "Cavities and Caverns"
         // Lower scale = larger caves
