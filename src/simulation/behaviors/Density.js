@@ -5,6 +5,8 @@ export class Density {
         const cellCount = spatialHash.cellCount;
         const cellHead = spatialHash.cellHead;
         const nextAgent = spatialHash.nextAgent;
+        const cols = spatialHash.cols;
+        const rows = spatialHash.rows;
 
         const posX = pool.posX;
         const posY = pool.posY;
@@ -12,54 +14,90 @@ export class Density {
         const accY = pool.accY;
 
         const maxPerCell = GameConfig.MAX_AGENTS_PER_CELL;
-        const baseForce = GameConfig.DENSITY_PUSH_FORCE;
+        const pushForce = GameConfig.DENSITY_PUSH_FORCE;
         
-        // Iterate linear memory for better performance
-        const len = cellCount.length;
+        // Gradient strength: Controls how strongly agents flow from high to low density areas
+        // A value around 20-30 provides enough pressure to prevent agents from stacking
+        // without causing violent explosions.
+        const gradCoeff = 30.0; 
 
-        for (let i = 0; i < len; i++) {
-            const count = cellCount[i];
-            if (count <= maxPerCell) continue;
+        // Iterate over the grid
+        for (let cy = 0; cy < rows; cy++) {
+            for (let cx = 0; cx < cols; cx++) {
+                const i = cx + cy * cols;
+                
+                // Skip empty cells
+                if (cellHead[i] === -1) continue;
 
-            // 1. Calculate Centroid of agents in this cell
-            // By pushing away from the actual center of mass rather than the grid cell center,
-            // we avoid artificial grid lines appearing in dense clusters.
-            let avgX = 0;
-            let avgY = 0;
-            let agentIndex = cellHead[i];
-            
-            while (agentIndex !== -1) {
-                avgX += posX[agentIndex];
-                avgY += posY[agentIndex];
-                agentIndex = nextAgent[agentIndex];
-            }
-            
-            avgX /= count;
-            avgY /= count;
+                const count = cellCount[i];
 
-            // 2. Apply Push Force
-            const overload = (count - maxPerCell) / maxPerCell;
-            const force = baseForce * Math.min(overload, 2.0); 
+                // 1. Calculate Density Gradient (High -> Low Pressure)
+                // We check cardinal neighbors to determine the "slope" of density.
+                // This creates a continuous pressure field approximation that directs agents
+                // away from dense neighbors, preventing them from getting stuck on grid lines.
+                const left = (cx > 0) ? cellCount[i - 1] : 0;
+                const right = (cx < cols - 1) ? cellCount[i + 1] : 0;
+                const up = (cy > 0) ? cellCount[i - cols] : 0;
+                const down = (cy < rows - 1) ? cellCount[i + cols] : 0;
 
-            agentIndex = cellHead[i];
-            while (agentIndex !== -1) {
-                const dx = posX[agentIndex] - avgX;
-                const dy = posY[agentIndex] - avgY;
-                const distSq = dx * dx + dy * dy;
+                // Gradient vector points from Low to High density
+                // We want force in opposite direction (High to Low)
+                const gradX = right - left;
+                const gradY = down - up;
 
-                if (distSq > 0.0001) {
-                    const dist = Math.sqrt(distSq);
-                    const fx = (dx / dist) * force;
-                    const fy = (dy / dist) * force;
-                    accX[agentIndex] += fx;
-                    accY[agentIndex] += fy;
-                } else {
-                    const angle = Math.random() * Math.PI * 2;
-                    accX[agentIndex] += Math.cos(angle) * force;
-                    accY[agentIndex] += Math.sin(angle) * force;
+                const fx_grad = -gradX * gradCoeff;
+                const fy_grad = -gradY * gradCoeff;
+
+                // 2. Calculate Local Expansion (Explode from Cell Centroid)
+                // This handles local maxima where gradient is zero (flat peak)
+                let centerX = 0;
+                let centerY = 0;
+                let applyExpansion = false;
+                let expansionStrength = 0;
+
+                if (count > maxPerCell) {
+                    applyExpansion = true;
+                    let agentIndex = cellHead[i];
+                    while (agentIndex !== -1) {
+                        centerX += posX[agentIndex];
+                        centerY += posY[agentIndex];
+                        agentIndex = nextAgent[agentIndex];
+                    }
+                    centerX /= count;
+                    centerY /= count;
+                    
+                    // Force scales with overcrowding
+                    const overload = count - maxPerCell;
+                    expansionStrength = Math.min(overload * 20.0, pushForce);
                 }
 
-                agentIndex = nextAgent[agentIndex];
+                // Apply accumulated forces to all agents in this cell
+                let agentIndex = cellHead[i];
+                while (agentIndex !== -1) {
+                    // Apply Gradient Force
+                    accX[agentIndex] += fx_grad;
+                    accY[agentIndex] += fy_grad;
+
+                    // Apply Expansion Force
+                    if (applyExpansion) {
+                        const dx = posX[agentIndex] - centerX;
+                        const dy = posY[agentIndex] - centerY;
+                        const distSq = dx * dx + dy * dy;
+
+                        if (distSq > 0.001) {
+                            const dist = Math.sqrt(distSq);
+                            accX[agentIndex] += (dx / dist) * expansionStrength;
+                            accY[agentIndex] += (dy / dist) * expansionStrength;
+                        } else {
+                            // Jitter to break singularities
+                            const angle = Math.random() * Math.PI * 2;
+                            accX[agentIndex] += Math.cos(angle) * expansionStrength;
+                            accY[agentIndex] += Math.sin(angle) * expansionStrength;
+                        }
+                    }
+
+                    agentIndex = nextAgent[agentIndex];
+                }
             }
         }
     }
