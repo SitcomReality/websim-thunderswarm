@@ -21,5 +21,10 @@ export const GameConfig = {
     PERCEPTION_RADIUS: 40,
     SEPARATION_DISTANCE: 15,
     MAX_SPEED: 150,
-    MAX_FORCE: 300
+    MAX_FORCE: 300,
+
+    // Interaction
+    INTERACTION_RADIUS: 200,
+    MOUSE_ATTRACT_FORCE: 1000,
+    MOUSE_REPEL_FORCE: 2000
 };

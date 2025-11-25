@@ -11,11 +11,15 @@ Goal: Establish a modular, high-performance architecture for the swarm engine.
 - Set up `Simulation` entry point.
 - Created `SpatialHash` skeleton.
 - Created `Config` for central tuning.
+- Implemented `Input` handling (Mouse/Touch).
+- Implemented `Interaction` behavior (Attract/Repel).
 
 ### Next Steps
-1. Implement the `SpatialHash` grid logic (using linked-list in TypedArrays for performance).
-2. Implement `Integrator` for basic physics (velocity, position updates).
-3. Implement `Flocking` behaviors (separation, alignment, cohesion).
-4. Wire up the Renderer to draw dots from the `AgentPool`.
-5. Add mouse interaction.
+1. Visual Polish: Color agents by velocity or add a "leader" highlight.
+2. Implement `Integrator` friction/damping to prevent infinite acceleration.
+3. Add UI controls (buttons) for macro commands ("Scatter", "Form").
+4. Add basic enemy swarm (red dots) with simple AI.
+5. Implement Health/Damage system.
+
+
 

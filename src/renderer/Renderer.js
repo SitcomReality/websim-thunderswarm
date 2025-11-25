@@ -22,7 +22,10 @@ export class Renderer {
     draw(pool) {
         const { width, height, ctx } = this;
         
-        // clear
+        // clear with trailing effect? No, clean clear for now.
+        // ctx.fillStyle = 'rgba(17, 17, 17, 0.4)'; // For trails
+        // ctx.fillRect(0, 0, width, height);
+        
         ctx.fillStyle = GameConfig.BG_COLOR;
         ctx.fillRect(0, 0, width, height);
 
@@ -32,16 +35,29 @@ export class Renderer {
         const count = pool.count;
         const posX = pool.posX;
         const posY = pool.posY;
+        const velX = pool.velX;
+        const velY = pool.velY;
         
-        // Batch drawing? 
-        // For 2000 agents, individual rects are fine.
-        // For 10k+, we might want ImageData manipulation, but fillRect is surprisingly fast on modern browsers.
         const radius = GameConfig.AGENT_RADIUS;
         const size = radius * 2;
 
+        // Optimization: Draw particles
+        // To make it look "fast", we can stretch them slightly based on velocity?
+        // Or just keep them as squares for raw perf.
+        
+        // Let's add simple color variation based on velocity magnitude?
+        // Actually, changing fillStyle 5000 times is slow. 
+        // Let's stick to single color batch for the base swarm.
+        
+        ctx.beginPath();
         for (let i = 0; i < count; i++) {
-            // fast rendering: square particles
-            ctx.fillRect(posX[i] - radius, posY[i] - radius, size, size);
+            // Using rect() in a path is often faster than fillRect() repeated if filling once
+            ctx.rect(posX[i] - radius, posY[i] - radius, size, size);
         }
+        ctx.fill();
+
+        // Optional: Draw interaction cursor
+        // This requires passing input to renderer or handling it purely in Simulation (debug draw)
+        // For now, let's keep Renderer simple.
     }
 }

@@ -2,6 +2,7 @@ import { AgentPool } from './AgentPool.js';
 import { SpatialHash } from './SpatialHash.js';
 import { Integrator } from './physics/Integrator.js';
 import { Flocking } from './behaviors/Flocking.js';
+import { Interaction } from './behaviors/Interaction.js';
 import { GameConfig } from '../config/GameConfig.js';
 
 export class Simulation {
@@ -12,8 +13,14 @@ export class Simulation {
         this.pool = new AgentPool();
         this.spatialHash = new SpatialHash(this.width, this.height, GameConfig.GRID_CELL_SIZE, this.pool.capacity);
         this.flocking = new Flocking();
+        this.interaction = new Interaction();
+        this.input = null; // Will be injected
         
         this.initTestSwarm();
+    }
+
+    setInput(input) {
+        this.input = input;
     }
 
     initTestSwarm() {
@@ -38,8 +45,13 @@ export class Simulation {
             this.spatialHash.add(i, this.pool.posX[i], this.pool.posY[i]);
         }
 
-        // 2. Apply Behaviors (Flocking)
+        // 2. Apply Behaviors
         this.flocking.apply(this.pool, this.spatialHash);
+        
+        // 2b. Interaction
+        if (this.input) {
+            this.interaction.apply(this.pool, this.input);
+        }
 
         // 3. Integrate Physics
         Integrator.update(this.pool, dt, this.width, this.height);
