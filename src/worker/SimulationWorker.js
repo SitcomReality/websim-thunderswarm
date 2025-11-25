@@ -4,8 +4,6 @@ import { Upgrades } from '../data/Upgrades.js';
 
 let simulation = null;
 
-console.log('[Worker] Script loaded');
-
 self.addEventListener('error', (e) => {
     // Log detailed error info inside the worker
     console.error('[Worker] Uncaught error:', e.message, 'at', e.filename, ':', e.lineno, ':', e.colno);
@@ -30,7 +28,6 @@ self.addEventListener('error', (e) => {
 
 self.onmessage = (e) => {
     const { type, payload } = e.data;
-    console.log('[Worker] Received:', type, payload);
 
     try {
         switch (type) {
@@ -54,25 +51,15 @@ self.onmessage = (e) => {
 };
 
 function init(config) {
-    console.log('[Worker] Initializing with config:', config);
-    
     // Override config with main thread values
     if (config.width) GameConfig.WORLD_WIDTH = config.width;
     if (config.height) GameConfig.WORLD_HEIGHT = config.height;
 
-    console.log('[Worker] GameConfig dimensions:', GameConfig.WORLD_WIDTH, GameConfig.WORLD_HEIGHT);
-
     try {
         simulation = new Simulation();
-        console.log('[Worker] Simulation created, pool count:', simulation.pool.count);
         
-        console.log('[Worker] Sending initial RENDER state...');
         sendState();
-        
-        console.log('[Worker] Sending initial TERRAIN data...');
         sendTerrain();
-        
-        console.log('[Worker] Initial setup complete.');
     } catch (err) {
         console.error('[Worker] Simulation creation failed:', err);
         self.postMessage({ type: 'ERROR', payload: { message: `Simulation init failed: ${err.message}` } });
@@ -82,9 +69,9 @@ function init(config) {
 
 function step(dt, input) {
     if (input) simulation.setInput(input);
-    
+
     const result = simulation.update(dt);
-    
+
     sendState(result);
     if (result.mapChanged) {
         sendTerrain();
@@ -93,7 +80,7 @@ function step(dt, input) {
 
 function sendTerrain() {
     const terrain = simulation.terrain;
-    
+
     const gridSlice = terrain.grid.slice(); 
 
     self.postMessage({
@@ -118,14 +105,14 @@ function sendState(updateResult = {}) {
     const velY = pool.velY.slice(0, count);
     const faction = pool.faction.slice(0, count);
     const health = pool.health.slice(0, count);
-    
+
     const data = {
         count: count,
         posX, posY, velX, velY, faction, health,
         waveComplete: updateResult.waveComplete,
         waveState: waveState
     };
-    
+
     const transfers = [
         posX.buffer, 
         posY.buffer, 
