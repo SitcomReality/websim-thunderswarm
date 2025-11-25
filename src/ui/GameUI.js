@@ -9,6 +9,7 @@ export class GameUI {
         
         this.upgradeManager = new UpgradeManager(simulation);
         this.upgradeUI = null;
+        this.lastWaveNumber = -1; // Track which wave we showed upgrades for
         
         this.createUI();
     }
@@ -100,6 +101,12 @@ export class GameUI {
 
             const waveInfo = `Wave ${waveState.waveNumber} | Enemies: ${liveEnemies}/${waveState.maxEnemiesPerWave}`;
             this.statsDiv.textContent = `${waveInfo} | Agents: ${this.simulation.pool.count}`;
+
+            // Auto-trigger upgrade UI when wave completes
+            if (waveState.waveNumber > this.lastWaveNumber && !waveState.waveActive && waveState.waveNumber > 0) {
+                this.lastWaveNumber = waveState.waveNumber;
+                this.triggerUpgrade();
+            }
         }
     }
 }
