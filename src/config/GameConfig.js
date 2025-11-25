@@ -29,6 +29,7 @@ export const GameConfig = {
     // Flocking Defaults
     PERCEPTION_RADIUS: 40,
     SEPARATION_DISTANCE: 15,
+    MAX_NEIGHBORS: 20, // Limit neighbors to prevent performance drop in high density
     
     // Weights
     WEIGHT_ALIGNMENT: 1.0,

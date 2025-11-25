@@ -35,9 +35,12 @@ export class Flocking {
         const wA = this.weightAlign;
         const wC = this.weightCohesion;
         const wS = this.weightSeparation;
+        const maxNeighbors = GameConfig.MAX_NEIGHBORS;
 
         // Re-use logic
-        const callback = (otherIdx, distSq) => {
+        const callback = (otherIdx, limitSq) => {
+            if (total >= maxNeighbors) return true; // Stop searching if we have enough neighbors
+
             if (otherIdx === this.currentIdx) return;
             
             // Faction check: Only flock with own kind

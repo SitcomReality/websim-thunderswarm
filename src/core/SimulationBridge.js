@@ -7,6 +7,10 @@ export class SimulationBridge {
         
         // Local pool for renderer
         this.pool = new AgentPool();
+
+        // Flow control
+        this.isBusy = false;
+        this.accumulatedTime = 0;
         
         // Shim flocking object so UI can set weights
         this.flocking = {
@@ -24,6 +28,7 @@ export class SimulationBridge {
             const { type, payload } = e.data;
             if (type === 'RENDER') {
                 this.pool.setFromSnapshot(payload);
+                this.isBusy = false; // Worker is ready for next frame
             }
         };
 
@@ -42,6 +47,18 @@ export class SimulationBridge {
     }
 
     update(dt) {
+        // Accumulate time to handle frame skipping if worker is busy
+        this.accumulatedTime += dt;
+
+        // Prevent spiral of death: if worker is too slow, don't queue more updates.
+        // Wait until it's done.
+        if (this.isBusy) {
+            return;
+        }
+
+        // Cap accumulated time to avoid physics explosion after a long freeze
+        if (this.accumulatedTime > 0.1) this.accumulatedTime = 0.1;
+
         // Serialize Input
         let inputState = null;
         if (this.input) {
@@ -56,10 +73,13 @@ export class SimulationBridge {
         this.worker.postMessage({
             type: 'UPDATE',
             payload: {
-                dt: dt,
+                dt: this.accumulatedTime,
                 input: inputState
             }
         });
+
+        this.isBusy = true;
+        this.accumulatedTime = 0;
     }
 
     // Called by UpgradeManager

@@ -58,7 +58,8 @@ export class SpatialHash {
                 let agentIndex = this.cellHead[cellIndex];
 
                 while (agentIndex !== -1) {
-                    callback(agentIndex, rSq);
+                    // Allow callback to return true to abort search (optimization)
+                    if (callback(agentIndex, rSq)) return;
                     agentIndex = this.nextAgent[agentIndex];
                 }
             }
