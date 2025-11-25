@@ -8,7 +8,7 @@ export class Combat {
         this.collisionDistSq = diameter * diameter;
     }
 
-    apply(pool, spatialHash) {
+    apply(pool, spatialHash, simulation) {
         const count = pool.count;
         const posX = pool.posX;
         const posY = pool.posY;
@@ -57,6 +57,9 @@ export class Combat {
 
             if (this.accumulatedDamage > 0) {
                 health[i] -= this.accumulatedDamage;
+                if (simulation && Math.random() < 0.3) {
+                    simulation.addEvent(GameConfig.FX_EVENT_HIT, this.currentX, this.currentY, this.accumulatedDamage);
+                }
             }
         }
     }

@@ -10,6 +10,7 @@ export class SimulationBridge {
         this.terrainData = null;
 
         this.onRenderUpdate = null;
+        this.onFXEvent = null;
 
         this.isBusy = false;
         this.accumulatedTime = 0;
@@ -51,6 +52,11 @@ export class SimulationBridge {
                 this.waveState = payload.waveState;
                 this.waveComplete = payload.waveComplete;
                 this.isBusy = false;
+                
+                if (payload.events && this.onFXEvent) {
+                    this.onFXEvent(payload.events);
+                }
+
                 if (this.onRenderUpdate) this.onRenderUpdate();
             } else if (type === 'TERRAIN') {
                 this.terrainData = payload;
@@ -135,5 +141,9 @@ export class SimulationBridge {
 
     setRenderHandler(callback) {
         this.onRenderUpdate = callback;
+    }
+
+    setFXHandler(callback) {
+        this.onFXEvent = callback;
     }
 }

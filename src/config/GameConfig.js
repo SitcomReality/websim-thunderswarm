@@ -82,5 +82,10 @@ export const GameConfig = {
 
     // Density control (prevent particle singularities)
     MAX_AGENTS_PER_CELL: 25,       // Soft cap per spatial cell
-    DENSITY_PUSH_FORCE: 1500       // Outward force applied in overcrowded cells
+    DENSITY_PUSH_FORCE: 1500,       // Outward force applied in overcrowded cells
+
+    // FX Events
+    FX_EVENT_HIT: 1,
+    FX_EVENT_SHOCKWAVE: 2,
+    FX_EVENT_HEAL_AREA: 3
 };

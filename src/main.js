@@ -1,6 +1,7 @@
 import { GameLoop } from './core/GameLoop.js';
 import { SimulationBridge } from './core/SimulationBridge.js';
 import { Renderer } from './renderer/Renderer.js';
+import { FXRenderer } from './renderer/FXRenderer.js';
 import { Input } from './core/Input.js';
 import { GameUI } from './ui/GameUI.js';
 import Stats from 'stats.js';
@@ -24,16 +25,21 @@ simulation.setInput(input);
 const renderer = new Renderer();
 console.log('[Main] Created Renderer');
 
+const fxRenderer = new FXRenderer();
+console.log('[Main] Created FXRenderer');
+
 // Main Update Loop
 const update = (dt) => {
     simulation.update(dt);
     ui.update();
+    fxRenderer.update(dt);
 };
 
 // Main Render Loop
 const render = () => {
     stats.begin();
     renderer.draw(simulation.pool);
+    fxRenderer.render();
     stats.end();
 };
 
@@ -49,6 +55,10 @@ simulation.setTerrainHandler((data) => {
     if (loop.paused) {
         renderer.draw(simulation.pool);
     }
+});
+
+simulation.setFXHandler((events) => {
+    fxRenderer.processEvents(events);
 });
 
 simulation.setRenderHandler(() => {

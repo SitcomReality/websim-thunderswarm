@@ -129,11 +129,14 @@ function sendState(updateResult = {}) {
     const ability = pool.ability.slice(0, count);
     const abilityTimer = pool.abilityTimer.slice(0, count);
 
+    const events = updateResult.events;
+
     const data = {
         count: count,
         posX, posY, velX, velY, faction, health, type, ability, abilityTimer,
         waveComplete: updateResult.waveComplete,
-        waveState: waveState
+        waveState: waveState,
+        events: events
     };
 
     const transfers = [
@@ -147,6 +150,10 @@ function sendState(updateResult = {}) {
         ability.buffer,
         abilityTimer.buffer
     ];
+
+    if (events) {
+        transfers.push(events.buffer);
+    }
 
     self.postMessage({
         type: 'RENDER',

@@ -9,7 +9,7 @@ export class Abilities {
         this.abilityCooldown = 3.0; // seconds between ability uses
     }
 
-    apply(pool, spatialHash) {
+    apply(pool, spatialHash, simulation) {
         const count = pool.count;
         const posX = pool.posX;
         const posY = pool.posY;
@@ -36,21 +36,25 @@ export class Abilities {
             const currentFaction = faction[i];
 
             if (ability[i] === GameConfig.ABILITY_SHOCKWAVE) {
-                this.applyShockwave(pool, spatialHash, i, currentX, currentY, currentFaction);
+                this.applyShockwave(pool, spatialHash, i, currentX, currentY, currentFaction, simulation);
                 abilityTimer[i] = this.abilityCooldown;
             } else if (ability[i] === GameConfig.ABILITY_HEALING_AURA) {
-                this.applyHealingAura(pool, spatialHash, i, currentX, currentY, currentFaction);
+                this.applyHealingAura(pool, spatialHash, i, currentX, currentY, currentFaction, simulation);
                 abilityTimer[i] = this.abilityCooldown;
             }
         }
     }
 
-    applyShockwave(pool, spatialHash, agentIdx, x, y, faction) {
+    applyShockwave(pool, spatialHash, agentIdx, x, y, faction, simulation) {
         const health = pool.health;
         const posX = pool.posX;
         const posY = pool.posY;
         const agentFaction = pool.faction;
         const rSq = this.shockwaveRadius * this.shockwaveRadius;
+
+        if (simulation) {
+            simulation.addEvent(GameConfig.FX_EVENT_SHOCKWAVE, x, y, this.shockwaveRadius);
+        }
 
         // Query nearby agents
         const callback = (otherIdx) => {
@@ -69,13 +73,17 @@ export class Abilities {
         spatialHash.query(x, y, this.shockwaveRadius, callback);
     }
 
-    applyHealingAura(pool, spatialHash, agentIdx, x, y, faction) {
+    applyHealingAura(pool, spatialHash, agentIdx, x, y, faction, simulation) {
         const health = pool.health;
         const type = pool.type;
         const posX = pool.posX;
         const posY = pool.posY;
         const agentFaction = pool.faction;
         const rSq = this.healingAuraRadius * this.healingAuraRadius;
+
+        if (simulation) {
+            simulation.addEvent(GameConfig.FX_EVENT_HEAL_AREA, x, y, this.healingAuraRadius);
+        }
 
         // Query nearby allies
         const callback = (otherIdx) => {

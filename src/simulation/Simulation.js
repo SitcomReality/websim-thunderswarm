@@ -30,9 +30,31 @@ export class Simulation {
         this.waveManager = new WaveManager(this);
         this.input = null;
         
+        // FX Event System
+        this.maxEvents = 1000;
+        this.eventBuffer = new Float32Array(this.maxEvents * 4); // [type, x, y, param]
+        this.eventCount = 0;
+
         // Initial setup handled by wave manager now, but we need an initial map
         this.regenerateMap();
         this.waveManager.startWave(); 
+    }
+
+    addEvent(type, x, y, param = 0) {
+        if (this.eventCount >= this.maxEvents) return;
+        
+        const idx = this.eventCount * 4;
+        this.eventBuffer[idx] = type;
+        this.eventBuffer[idx+1] = x;
+        this.eventBuffer[idx+2] = y;
+        this.eventBuffer[idx+3] = param;
+        
+        this.eventCount++;
+    }
+
+    getEvents() {
+        if (this.eventCount === 0) return null;
+        return this.eventBuffer.slice(0, this.eventCount * 4);
     }
 
     regenerateMap() {
@@ -45,6 +67,9 @@ export class Simulation {
     }
 
     update(dt) {
+        // Clear events from previous frame
+        this.eventCount = 0;
+
         this.mapChanged = false;
         // Advance wave logic once per frame; returns whether the current wave completed this frame
         const waveComplete = this.waveManager.update(dt);
@@ -83,8 +108,8 @@ export class Simulation {
         // 2. Apply Behaviors
         this.flocking.apply(this.pool, this.spatialHash);
         this.enemyAI.apply(this.pool, playerCenterX, playerCenterY);
-        this.combat.apply(this.pool, this.spatialHash);
-        this.abilities.apply(this.pool, this.spatialHash);
+        this.combat.apply(this.pool, this.spatialHash, this);
+        this.abilities.apply(this.pool, this.spatialHash, this);
         
         // 2b. Interaction
         if (this.input) {
@@ -105,11 +130,13 @@ export class Simulation {
 
         // 5. Return wave state
         const waveState = this.waveManager.getWaveState();
+        const events = this.getEvents();
 
         return { 
             waveComplete,
             waveState,
-            mapChanged: this.mapChanged 
+            mapChanged: this.mapChanged,
+            events: events
         };
     }
 
