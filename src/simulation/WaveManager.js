@@ -77,7 +77,7 @@ export class WaveManager {
             if (this.delayTimer >= this.waveDelay) {
                 this.startWave();
             }
-            return;
+            return false; // No active wave, not complete this frame
         }
 
         // Spawn enemies at spawnRate
@@ -90,6 +90,24 @@ export class WaveManager {
                 this.spawnTimer -= spawnInterval;
             }
         }
+
+        // Wave completion check (inlined former updateWaveProgress)
+        const pool = this.simulation.pool;
+        let enemyCount = 0;
+
+        for (let i = 0; i < pool.count; i++) {
+            if (pool.faction[i] === GameConfig.FACTION_ENEMY) {
+                enemyCount++;
+            }
+        }
+
+        if (this.enemiesSpawnedThisWave >= this.maxEnemiesPerWave && enemyCount === 0) {
+            this.waveActive = false;
+            this.delayTimer = 0;
+            return true; // Wave completed this frame
+        }
+
+        return false;
     }
 
     spawnEnemy() {
@@ -103,27 +121,6 @@ export class WaveManager {
 
         // Increment spawned counter here to keep all spawn paths consistent
         this.enemiesSpawnedThisWave++;
-    }
-
-    updateWaveProgress() {
-        // Count remaining enemies
-        const pool = this.simulation.pool;
-        let enemyCount = 0;
-
-        for (let i = 0; i < pool.count; i++) {
-            if (pool.faction[i] === GameConfig.FACTION_ENEMY) {
-                enemyCount++;
-            }
-        }
-
-        // If all spawned and all killed, wave is complete
-        if (this.enemiesSpawnedThisWave >= this.maxEnemiesPerWave && enemyCount === 0) {
-            this.waveActive = false;
-            this.delayTimer = 0;
-            return true; // Signal wave complete for UI/upgrade trigger
-        }
-
-        return false;
     }
 
     getWaveState() {

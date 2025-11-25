@@ -42,9 +42,8 @@ export class Simulation {
 
     update(dt) {
         this.mapChanged = false;
-        // Update wave manager and capture wave completion state
-        // (use update(dt) — updateWaveProgress() does not exist)
-        let waveComplete = this.waveManager.update(dt);
+        // Advance wave logic once per frame; returns whether the current wave completed this frame
+        const waveComplete = this.waveManager.update(dt);
 
         // 1. Build Spatial Hash
         this.spatialHash.clear();
@@ -96,18 +95,19 @@ export class Simulation {
         // 4. Resolve Deaths
         this.removeDeadAgents();
 
-        // 5. Return wave state before updating wave manager
+        // 5. Return wave state
         const waveState = this.waveManager.getWaveState();
 
         return { 
-            waveComplete: this.waveManager.updateWaveProgress(), 
+            waveComplete,
             waveState,
             mapChanged: this.mapChanged 
         };
     }
 
     updateWaveProgress() {
-        return this.waveManager.updateWaveProgress();
+        // Kept for backward compatibility; no longer used by main loop
+        return false;
     }
 
     removeDeadAgents() {
