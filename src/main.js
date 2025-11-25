@@ -18,6 +18,11 @@ simulation.setInput(input);
 
 const renderer = new Renderer();
 
+// Hook up terrain updates
+simulation.setTerrainHandler((data) => {
+    renderer.updateTerrain(data);
+});
+
 // Main Update Loop (wrapped for loop)
 const update = (dt) => {
     simulation.update(dt);

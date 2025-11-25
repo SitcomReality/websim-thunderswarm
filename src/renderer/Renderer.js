@@ -9,8 +9,46 @@ export class Renderer {
         this.resize();
         window.addEventListener('resize', () => this.resize());
         
-        // Pre-compute color palettes for damaged particles (8 brightness levels)
         this.initColorPalettes();
+
+        // Offscreen canvas for terrain
+        this.terrainCanvas = document.createElement('canvas');
+        this.terrainCtx = this.terrainCanvas.getContext('2d');
+        this.terrainValid = false;
+    }
+
+    updateTerrain(terrainData) {
+        // terrainData: { width, height, cellSize, grid (Uint8Array) }
+        this.terrainCanvas.width = this.width;
+        this.terrainCanvas.height = this.height;
+        
+        const { cols, rows, cellSize, grid } = terrainData;
+        const ctx = this.terrainCtx;
+        
+        // Fill Background
+        ctx.fillStyle = GameConfig.BG_COLOR;
+        ctx.fillRect(0, 0, this.width, this.height);
+
+        // Draw Walls
+        ctx.fillStyle = GameConfig.TERRAIN_WALL_COLOR || '#222';
+        
+        // Optimize: draw as single path or batch rects
+        ctx.beginPath();
+        for (let y = 0; y < rows; y++) {
+            for (let x = 0; x < cols; x++) {
+                if (grid[y * cols + x] === 1) {
+                    ctx.rect(x * cellSize, y * cellSize, cellSize, cellSize);
+                }
+            }
+        }
+        ctx.fill();
+        
+        // Draw Borders
+        ctx.strokeStyle = GameConfig.TERRAIN_WALL_BORDER || '#333';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        this.terrainValid = true;
     }
 
     initColorPalettes() {
@@ -38,15 +76,21 @@ export class Renderer {
         this.height = window.innerHeight;
         this.canvas.width = this.width;
         this.canvas.height = this.height;
-        // Need to update config or simulation world size if resizing,
-        // but for now let's just resize the viewport.
+        // Invalidate terrain cache on resize
+        this.terrainValid = false; 
     }
 
     draw(pool) {
         const { width, height, ctx } = this;
         
-        ctx.fillStyle = GameConfig.BG_COLOR;
-        ctx.fillRect(0, 0, width, height);
+        // Draw Terrain (Background)
+        if (this.terrainValid) {
+            ctx.drawImage(this.terrainCanvas, 0, 0);
+        } else {
+            // Fallback
+            ctx.fillStyle = GameConfig.BG_COLOR;
+            ctx.fillRect(0, 0, width, height);
+        }
 
         const count = pool.count;
         const posX = pool.posX;

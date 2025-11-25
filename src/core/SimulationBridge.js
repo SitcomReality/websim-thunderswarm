@@ -7,6 +7,7 @@ export class SimulationBridge {
         
         // Local pool for renderer
         this.pool = new AgentPool();
+        this.terrainData = null; // Store locally if needed, but mainly pass to renderer
 
         // Flow control
         this.isBusy = false;
@@ -31,6 +32,9 @@ export class SimulationBridge {
                 this.waveState = payload.waveState;
                 this.waveComplete = payload.waveComplete;
                 this.isBusy = false;
+            } else if (type === 'TERRAIN') {
+                this.terrainData = payload;
+                if (this.onTerrainUpdate) this.onTerrainUpdate(payload);
             }
         };
 
@@ -94,5 +98,9 @@ export class SimulationBridge {
 
     getWaveState() {
         return this.waveState || { waveNumber: 0, enemiesSpawnedThisWave: 0, maxEnemiesPerWave: 0, waveActive: false };
+    }
+
+    setTerrainHandler(callback) {
+        this.onTerrainUpdate = callback;
     }
 }
