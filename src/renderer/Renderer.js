@@ -29,9 +29,6 @@ export class Renderer {
         ctx.fillStyle = GameConfig.BG_COLOR;
         ctx.fillRect(0, 0, width, height);
 
-        // draw agents
-        ctx.fillStyle = GameConfig.AGENT_COLOR;
-        
         const count = pool.count;
         const posX = pool.posX;
         const posY = pool.posY;
@@ -41,23 +38,31 @@ export class Renderer {
         const radius = GameConfig.AGENT_RADIUS;
         const size = radius * 2;
 
-        // Optimization: Draw particles
-        // To make it look "fast", we can stretch them slightly based on velocity?
-        // Or just keep them as squares for raw perf.
+        // Visual Polish: Color by velocity
+        // We do two passes to minimize state changes (fill style)
+        // Pass 1: Slow/Normal agents
+        // Pass 2: Fast agents
         
-        // Let's add simple color variation based on velocity magnitude?
-        // Actually, changing fillStyle 5000 times is slow. 
-        // Let's stick to single color batch for the base swarm.
-        
+        const speedThresholdSq = (GameConfig.MAX_SPEED * 0.75) ** 2;
+
         ctx.beginPath();
+        ctx.fillStyle = GameConfig.AGENT_COLOR;
         for (let i = 0; i < count; i++) {
-            // Using rect() in a path is often faster than fillRect() repeated if filling once
-            ctx.rect(posX[i] - radius, posY[i] - radius, size, size);
+            const vSq = velX[i] * velX[i] + velY[i] * velY[i];
+            if (vSq <= speedThresholdSq) {
+                ctx.rect(posX[i] - radius, posY[i] - radius, size, size);
+            }
         }
         ctx.fill();
 
-        // Optional: Draw interaction cursor
-        // This requires passing input to renderer or handling it purely in Simulation (debug draw)
-        // For now, let's keep Renderer simple.
+        ctx.beginPath();
+        ctx.fillStyle = GameConfig.AGENT_COLOR_FAST;
+        for (let i = 0; i < count; i++) {
+            const vSq = velX[i] * velX[i] + velY[i] * velY[i];
+            if (vSq > speedThresholdSq) {
+                ctx.rect(posX[i] - radius, posY[i] - radius, size, size);
+            }
+        }
+        ctx.fill();
     }
 }

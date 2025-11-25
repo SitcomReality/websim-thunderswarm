@@ -4,6 +4,17 @@ export class Flocking {
     constructor() {
         this.perceptionSq = GameConfig.PERCEPTION_RADIUS * GameConfig.PERCEPTION_RADIUS;
         this.separationSq = GameConfig.SEPARATION_DISTANCE * GameConfig.SEPARATION_DISTANCE;
+        
+        // Dynamic weights
+        this.weightAlign = GameConfig.WEIGHT_ALIGNMENT;
+        this.weightCohesion = GameConfig.WEIGHT_COHESION;
+        this.weightSeparation = GameConfig.WEIGHT_SEPARATION;
+    }
+
+    setWeights(align, cohesion, separation) {
+        this.weightAlign = align;
+        this.weightCohesion = cohesion;
+        this.weightSeparation = separation;
     }
 
     apply(pool, spatialHash) {
@@ -18,6 +29,11 @@ export class Flocking {
         // Local variables for accumulation to avoid object creation
         let alignX, alignY, cohX, cohY, sepX, sepY;
         let total;
+
+        // Capture weights in local scope for the loop
+        const wA = this.weightAlign;
+        const wC = this.weightCohesion;
+        const wS = this.weightSeparation;
 
         // Re-use logic
         const callback = (otherIdx, distSq) => {
@@ -76,11 +92,6 @@ export class Flocking {
                 // Normalize and weight (Simple version for now)
                 // In a full steering system, we'd calculate desired velocity and steer force.
                 // For raw performance "game feel", we can just add these vectors directly to acceleration.
-
-                // Weights (can be tuned in config later)
-                const wA = 1.0;
-                const wC = 0.5;
-                const wS = 2.0;
 
                 accX[i] += (alignX * wA + cohX * wC + sepX * wS);
                 accY[i] += (alignY * wA + cohY * wC + sepY * wS);

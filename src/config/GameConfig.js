@@ -4,10 +4,12 @@ export const GameConfig = {
 
     // Physics
     TIME_STEP: 1 / 60,
+    FRICTION: 0.98, // Air resistance/damping
 
     // Rendering
     BG_COLOR: '#111111',
     AGENT_COLOR: '#00ffcc',
+    AGENT_COLOR_FAST: '#ffaa00', // Color for high velocity agents
     AGENT_RADIUS: 2,
 
     // Spatial Grid
@@ -20,6 +22,12 @@ export const GameConfig = {
     // Flocking Defaults
     PERCEPTION_RADIUS: 40,
     SEPARATION_DISTANCE: 15,
+    
+    // Weights
+    WEIGHT_ALIGNMENT: 1.0,
+    WEIGHT_COHESION: 0.5,
+    WEIGHT_SEPARATION: 2.0,
+
     MAX_SPEED: 150,
     MAX_FORCE: 300,
 

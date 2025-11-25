@@ -11,11 +11,16 @@ export class Integrator {
         const accY = pool.accY;
         
         const maxSpeed = GameConfig.MAX_SPEED;
+        const friction = GameConfig.FRICTION;
 
         for (let i = 0; i < count; i++) {
             // Apply acceleration to velocity
             velX[i] += accX[i] * dt;
             velY[i] += accY[i] * dt;
+
+            // Apply Friction / Damping
+            velX[i] *= friction;
+            velY[i] *= friction;
 
             // Speed limit
             const speedSq = velX[i] * velX[i] + velY[i] * velY[i];

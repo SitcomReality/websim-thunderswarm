@@ -13,13 +13,15 @@ Goal: Establish a modular, high-performance architecture for the swarm engine.
 - Created `Config` for central tuning.
 - Implemented `Input` handling (Mouse/Touch).
 - Implemented `Interaction` behavior (Attract/Repel).
+- **Added Physics Damping (Friction) for smoother movement.**
+- **Added Velocity-based visualization (Fast agents are orange).**
+- **Added UI System with macro command buttons (Rally, Scatter, Flow).**
 
 ### Next Steps
-1. Visual Polish: Color agents by velocity or add a "leader" highlight.
-2. Implement `Integrator` friction/damping to prevent infinite acceleration.
-3. Add UI controls (buttons) for macro commands ("Scatter", "Form").
-4. Add basic enemy swarm (red dots) with simple AI.
-5. Implement Health/Damage system.
+1. Add basic enemy swarm (Red dots) with simple steer-to-player AI.
+2. Implement Health/Damage system (collisions between different swarms).
+3. Add a "Upgrade" card selection mock-up.
+4. Move simulation to Web Worker for higher agent counts (>5k).
 
 
 

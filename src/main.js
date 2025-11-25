@@ -2,6 +2,7 @@ import { GameLoop } from './core/GameLoop.js';
 import { Simulation } from './simulation/Simulation.js';
 import { Renderer } from './renderer/Renderer.js';
 import { Input } from './core/Input.js';
+import { GameUI } from './ui/GameUI.js';
 import Stats from 'stats.js';
 
 // Init Stats
@@ -15,10 +16,12 @@ const simulation = new Simulation();
 simulation.setInput(input);
 
 const renderer = new Renderer();
+const ui = new GameUI(simulation);
 
 // Main Update Loop
 const update = (dt) => {
     simulation.update(dt);
+    ui.update();
 };
 
 // Main Render Loop
