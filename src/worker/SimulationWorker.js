@@ -70,22 +70,21 @@ function sendTerrain() {
 
 function sendState(updateResult = {}) {
     const pool = simulation.pool;
-
-    // Ensure we always include a current waveState (fall back to simulation.waveManager)
-    const waveState = updateResult.waveState || (simulation && simulation.waveManager ? simulation.waveManager.getWaveState() : undefined);
-    const waveComplete = (typeof updateResult.waveComplete !== 'undefined') ? updateResult.waveComplete : false;
+    
+    // Fix: Ensure waveState is included even in initial sync
+    const waveState = updateResult.waveState || simulation.waveManager.getWaveState();
 
     self.postMessage({
         type: 'RENDER',
         payload: {
             count: pool.count,
-            posX: pool.posX,
-            posY: pool.posY,
-            velX: pool.velX,
-            velY: pool.velY,
-            faction: pool.faction,
-            health: pool.health,
-            waveComplete: waveComplete,
+            posX: pool.posX.slice(0, pool.count),
+            posY: pool.posY.slice(0, pool.count),
+            velX: pool.velX.slice(0, pool.count),
+            velY: pool.velY.slice(0, pool.count),
+            faction: pool.faction.slice(0, pool.count),
+            health: pool.health.slice(0, pool.count),
+            waveComplete: updateResult.waveComplete,
             waveState: waveState
         }
     });
