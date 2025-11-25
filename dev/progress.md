@@ -39,6 +39,7 @@ Goal: Establish a modular, high-performance architecture for the swarm engine.
 - **Extended Combat & Physics: Damage and speed vary by agent type; Scouts perceive 30% further.**
 - **Implemented Area-of-Effect Abilities: Shockwave (damage nearby enemies) and Healing Aura (restore allies).**
 - **Added ability-granting upgrades: Explosive Protocol and Regenerative Symbiosis unlock tactical abilities.**
+- **Improved Density Control: Switched from static grid-center repulsion to dynamic centroid repulsion to eliminate grid artifacts.**
 
 ### Next Steps
 1. Add more upgrade synergies and exotic agent abilities (pierce, stealth, regeneration).
