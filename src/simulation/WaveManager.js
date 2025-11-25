@@ -32,6 +32,13 @@ export class WaveManager {
 
         // Respawn player particles if depleted
         this.respawnPlayerParticles();
+
+        // Ensure at least one enemy spawns immediately to kick off the wave
+        // This avoids situations where a new wave starts but no enemies ever appear
+        if (this.enemiesSpawnedThisWave < this.maxEnemiesPerWave) {
+            this.spawnEnemy();
+            this.enemiesSpawnedThisWave++;
+        }
     }
 
     respawnPlayerParticles() {
