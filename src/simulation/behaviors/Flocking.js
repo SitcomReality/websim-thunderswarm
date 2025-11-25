@@ -1,0 +1,90 @@
+import { GameConfig } from '../../config/GameConfig.js';
+
+export class Flocking {
+    constructor() {
+        this.perceptionSq = GameConfig.PERCEPTION_RADIUS * GameConfig.PERCEPTION_RADIUS;
+        this.separationSq = GameConfig.SEPARATION_DISTANCE * GameConfig.SEPARATION_DISTANCE;
+    }
+
+    apply(pool, spatialHash) {
+        const count = pool.count;
+        const posX = pool.posX;
+        const posY = pool.posY;
+        const velX = pool.velX;
+        const velY = pool.velY;
+        const accX = pool.accX;
+        const accY = pool.accY;
+
+        // Local variables for accumulation to avoid object creation
+        let alignX, alignY, cohX, cohY, sepX, sepY;
+        let total;
+
+        // Re-use logic
+        const callback = (otherIdx, distSq) => {
+            if (otherIdx === this.currentIdx) return;
+
+            // Exact distance check (box check was done in grid)
+            const dx = posX[otherIdx] - this.currentX;
+            const dy = posY[otherIdx] - this.currentY;
+            const dSq = dx * dx + dy * dy;
+
+            if (dSq < this.perceptionSq && dSq > 0) {
+                // Alignment
+                alignX += velX[otherIdx];
+                alignY += velY[otherIdx];
+
+                // Cohesion
+                cohX += posX[otherIdx];
+                cohY += posY[otherIdx];
+
+                // Separation
+                if (dSq < this.separationSq) {
+                    const dist = Math.sqrt(dSq);
+                    const force = (GameConfig.SEPARATION_DISTANCE - dist) / dist; // stronger when closer
+                    sepX -= dx * force;
+                    sepY -= dy * force;
+                }
+
+                total++;
+            }
+        };
+
+        for (let i = 0; i < count; i++) {
+            alignX = 0; alignY = 0;
+            cohX = 0; cohY = 0;
+            sepX = 0; sepY = 0;
+            total = 0;
+
+            this.currentIdx = i;
+            this.currentX = posX[i];
+            this.currentY = posY[i];
+
+            spatialHash.query(this.currentX, this.currentY, GameConfig.PERCEPTION_RADIUS, callback);
+
+            if (total > 0) {
+                // Average out
+                alignX /= total;
+                alignY /= total;
+                cohX /= total;
+                cohY /= total;
+
+                // Cohesion is steering towards center
+                // Vector from self to center
+                cohX = (cohX - this.currentX);
+                cohY = (cohY - this.currentY);
+
+                // Normalize and weight (Simple version for now)
+                // In a full steering system, we'd calculate desired velocity and steer force.
+                // For raw performance "game feel", we can just add these vectors directly to acceleration.
+
+                // Weights (can be tuned in config later)
+                const wA = 1.0;
+                const wC = 0.5;
+                const wS = 2.0;
+
+                accX[i] += (alignX * wA + cohX * wC + sepX * wS);
+                accY[i] += (alignY * wA + cohY * wC + sepY * wS);
+            }
+        }
+    }
+}
