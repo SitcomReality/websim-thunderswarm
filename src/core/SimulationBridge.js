@@ -3,17 +3,15 @@ import { GameConfig } from '../config/GameConfig.js';
 
 export class SimulationBridge {
     constructor() {
+        console.log('[Bridge] Creating worker...');
         this.worker = new Worker(new URL('../worker/SimulationWorker.js', import.meta.url), { type: 'module' });
         
-        // Local pool for renderer
         this.pool = new AgentPool();
-        this.terrainData = null; // Store locally if needed, but mainly pass to renderer
+        this.terrainData = null;
 
-        // Flow control
         this.isBusy = false;
         this.accumulatedTime = 0;
         
-        // Shim flocking object so UI can set weights
         this.flocking = {
             setWeights: (a, c, s) => {
                 this.worker.postMessage({
@@ -25,20 +23,35 @@ export class SimulationBridge {
 
         this.input = null;
 
+        this.worker.onerror = (err) => {
+            console.error('[Bridge] Worker error:', err);
+        };
+
         this.worker.onmessage = (e) => {
             const { type, payload } = e.data;
+            console.log('[Bridge] Received message:', type);
+            
             if (type === 'RENDER') {
+                console.log('[Bridge] Setting pool from snapshot, count=', payload.count);
                 this.pool.setFromSnapshot(payload);
                 this.waveState = payload.waveState;
                 this.waveComplete = payload.waveComplete;
                 this.isBusy = false;
             } else if (type === 'TERRAIN') {
+                console.log('[Bridge] Received terrain data');
                 this.terrainData = payload;
-                if (this.onTerrainUpdate) this.onTerrainUpdate(payload);
+                if (this.onTerrainUpdate) {
+                    console.log('[Bridge] Calling terrain update handler');
+                    this.onTerrainUpdate(payload);
+                } else {
+                    console.warn('[Bridge] No terrain update handler registered');
+                }
+            } else if (type === 'ERROR') {
+                console.error('[Bridge] Worker error message:', payload.message);
             }
         };
 
-        // Init worker with correct dimensions
+        console.log('[Bridge] Sending INIT to worker');
         this.worker.postMessage({
             type: 'INIT',
             payload: {
@@ -53,19 +66,14 @@ export class SimulationBridge {
     }
 
     update(dt) {
-        // Accumulate time to handle frame skipping if worker is busy
         this.accumulatedTime += dt;
 
-        // Prevent spiral of death: if worker is too slow, don't queue more updates.
-        // Wait until it's done.
         if (this.isBusy) {
             return;
         }
 
-        // Cap accumulated time to avoid physics explosion after a long freeze
         if (this.accumulatedTime > 0.1) this.accumulatedTime = 0.1;
 
-        // Serialize Input
         let inputState = null;
         if (this.input) {
             inputState = {
@@ -88,7 +96,6 @@ export class SimulationBridge {
         this.accumulatedTime = 0;
     }
 
-    // Called by UpgradeManager
     applyUpgradeId(id) {
         this.worker.postMessage({
             type: 'UPGRADE',

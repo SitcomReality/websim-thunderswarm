@@ -83,6 +83,10 @@ export class Renderer {
     draw(pool) {
         const { width, height, ctx } = this;
         
+        if (!pool || pool.count === 0) {
+            console.log('[Renderer] Empty pool, drawing background only');
+        }
+        
         // Draw Terrain (Background)
         if (this.terrainValid) {
             ctx.drawImage(this.terrainCanvas, 0, 0);

@@ -4,48 +4,59 @@ import { Upgrades } from '../data/Upgrades.js';
 
 let simulation = null;
 
+console.log('[Worker] Script loaded');
+
 self.onmessage = (e) => {
     const { type, payload } = e.data;
+    console.log('[Worker] Received:', type, payload);
 
-    switch (type) {
-        case 'INIT':
-            init(payload);
-            break;
-        case 'UPDATE':
-            if (simulation) step(payload.dt, payload.input);
-            break;
-        case 'UPGRADE':
-            if (simulation) applyUpgrade(payload.id);
-            break;
-        case 'SET_WEIGHTS':
-            if (simulation) setWeights(payload);
-            break;
+    try {
+        switch (type) {
+            case 'INIT':
+                init(payload);
+                break;
+            case 'UPDATE':
+                if (simulation) step(payload.dt, payload.input);
+                break;
+            case 'UPGRADE':
+                if (simulation) applyUpgrade(payload.id);
+                break;
+            case 'SET_WEIGHTS':
+                if (simulation) setWeights(payload);
+                break;
+        }
+    } catch (err) {
+        console.error('[Worker] Error:', err);
+        self.postMessage({ type: 'ERROR', payload: { message: err.toString() } });
     }
 };
 
 function init(config) {
-    // Override config with main thread values (e.g. screen size)
+    console.log('[Worker] Initializing with config:', config);
+    
+    // Override config with main thread values
     if (config.width) GameConfig.WORLD_WIDTH = config.width;
     if (config.height) GameConfig.WORLD_HEIGHT = config.height;
 
-    simulation = new Simulation();
-    
-    // Initial sync
-    sendState();
-    sendTerrain(); // Send initial map
+    console.log('[Worker] GameConfig dimensions:', GameConfig.WORLD_WIDTH, GameConfig.WORLD_HEIGHT);
+
+    try {
+        simulation = new Simulation();
+        console.log('[Worker] Simulation created, pool count:', simulation.pool.count);
+        
+        sendState();
+        sendTerrain();
+        console.log('[Worker] Initial state and terrain sent');
+    } catch (err) {
+        console.error('[Worker] Simulation creation failed:', err);
+        throw err;
+    }
 }
 
 function step(dt, input) {
     if (input) simulation.setInput(input);
     
     const result = simulation.update(dt);
-    
-    // Check if wave changed or map regenerated (rudimentary check)
-    // Ideally Simulation returns a flag if map changed. 
-    // For now, let's assume if wave number changed in waveState, we might need to resend, 
-    // but actually WaveManager calls regenerateMap() at start of wave.
-    // Let's rely on explicit flag in result or just send it if waveActive changed to true?
-    // Safer: Simulation.update returns 'mapChanged' flag.
     
     sendState(result);
     if (result.mapChanged) {
@@ -55,24 +66,24 @@ function step(dt, input) {
 
 function sendTerrain() {
     const terrain = simulation.terrain;
-    // We clone the grid to avoid transfer issues if we don't want to transfer ownership,
-    // or just send as copy.
+    console.log('[Worker] Sending terrain:', terrain.cols, 'x', terrain.rows);
+    
     self.postMessage({
         type: 'TERRAIN',
         payload: {
             cols: terrain.cols,
             rows: terrain.rows,
             cellSize: terrain.cellSize,
-            grid: terrain.grid // Uint8Array
+            grid: terrain.grid
         }
     });
 }
 
 function sendState(updateResult = {}) {
     const pool = simulation.pool;
-    
-    // Fix: Ensure waveState is included even in initial sync
     const waveState = updateResult.waveState || simulation.waveManager.getWaveState();
+
+    console.log('[Worker] Sending state: pool.count=', pool.count, 'waveState=', waveState);
 
     self.postMessage({
         type: 'RENDER',
@@ -94,8 +105,6 @@ function applyUpgrade(id) {
     const upgrade = Upgrades.find(u => u.id === id);
     if (upgrade) {
         upgrade.apply(simulation);
-        // Sync vital config back to main if needed, 
-        // but for now visual artifacts are acceptable or we assume config is static on main.
     }
 }
 
