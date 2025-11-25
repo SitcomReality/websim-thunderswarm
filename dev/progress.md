@@ -29,13 +29,13 @@ Goal: Establish a modular, high-performance architecture for the swarm engine.
 - **Moved Simulation to Web Worker for performance stability.**
 - **Performance Optimization: Capped Combat neighbor checks (O(N) stability).**
 - **Performance Optimization: Updated Interaction to use SpatialHash.**
+- **Implemented Collision Resolution behavior to prevent stacking.**
 
 ### Next Steps
 1. **Prevent input lag spiral by further syncing worker updates.**
    - Currently handling back-pressure via `isBusy` flag. Monitor if more smoothing is needed.
-2. Add simple collision resolution (circles) so agents don't stack perfectly on top of each other.
-   - *Note: This helps performance by naturally reducing density.*
-3. Implement Wave Manager (spawn enemies in waves).
-4. Implement "Scout" or specialized agent types.
+2. Implement Wave Manager (spawn enemies in waves) to create a game loop.
+3. Implement "Scout" or specialized agent types.
+4. Polish visual effects for combat and death.
 
 
