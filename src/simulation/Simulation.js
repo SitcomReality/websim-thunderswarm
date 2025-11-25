@@ -65,8 +65,9 @@ export class Simulation {
     }
 
     update(dt) {
-        // Update wave manager
-        const waveComplete = this.waveManager.updateWaveProgress();
+        // Update wave manager and capture wave completion state
+        // (use update(dt) — updateWaveProgress() does not exist)
+        let waveComplete = this.waveManager.update(dt);
 
         // 1. Build Spatial Hash
         this.spatialHash.clear();
@@ -119,7 +120,8 @@ export class Simulation {
         this.removeDeadAgents();
 
         // 5. Update wave manager (spawning)
-        this.waveManager.update(dt);
+        // If we already updated at the top, avoid double-updating; ensure waveComplete reflects final state
+        waveComplete = this.waveManager.update(dt) || waveComplete;
 
         return { waveComplete, waveState: this.waveManager.getWaveState() };
     }
