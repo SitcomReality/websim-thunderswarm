@@ -82,13 +82,9 @@ export class Renderer {
         }
         ctx.fill();
         
-        // Draw Borders
-        ctx.strokeStyle = GameConfig.TERRAIN_WALL_BORDER || '#333';
-        ctx.lineWidth = 1;
-        ctx.globalAlpha = 0.3; // Low alpha to hint at texture without ruining contiguous look
-        ctx.stroke();
-        ctx.globalAlpha = 1.0;
-
+        // NOTE: removed stroke pass to avoid visible grid lines between cells,
+        // keeping walls as solid contiguous shapes.
+ 
         this.terrainValid = true;
     }
 
