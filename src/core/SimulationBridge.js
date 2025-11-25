@@ -108,6 +108,12 @@ export class SimulationBridge {
             type: 'UPGRADE',
             payload: { id }
         });
+
+        // Also request a map regeneration in the worker so the terrain updates immediately
+        // and the next wave will spawn on the new map.
+        this.worker.postMessage({
+            type: 'REGENERATE_MAP'
+        });
     }
 
     getWaveState() {

@@ -43,6 +43,18 @@ self.onmessage = (e) => {
             case 'SET_WEIGHTS':
                 if (simulation) setWeights(payload);
                 break;
+            case 'REGENERATE_MAP':
+                if (simulation) {
+                    try {
+                        simulation.regenerateMap();
+                        // Push updated terrain to main thread immediately
+                        sendTerrain();
+                    } catch (err) {
+                        console.error('[Worker] Regenerate map failed:', err);
+                        self.postMessage({ type: 'ERROR', payload: { message: `Regenerate map failed: ${err.message}` } });
+                    }
+                }
+                break;
         }
     } catch (err) {
         console.error('[Worker] Error:', err);
