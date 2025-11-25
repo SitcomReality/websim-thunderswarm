@@ -25,6 +25,11 @@ export const GameConfig = {
     AGENT_TYPE_TANK: 2,
     AGENT_TYPE_BOMBER: 3,
     
+    // Abilities
+    ABILITY_NONE: 0,
+    ABILITY_SHOCKWAVE: 1,
+    ABILITY_HEALING_AURA: 2,
+    
     // Type Stats (multipliers applied to base stats)
     AGENT_TYPE_STATS: {
         0: { healthMult: 1.0, speedMult: 1.0, damageMult: 1.0, radiusMult: 1.0, color: '#00ffcc' },      // Soldier

@@ -126,10 +126,12 @@ function sendState(updateResult = {}) {
     const faction = pool.faction.slice(0, count);
     const health = pool.health.slice(0, count);
     const type = pool.type.slice(0, count);
+    const ability = pool.ability.slice(0, count);
+    const abilityTimer = pool.abilityTimer.slice(0, count);
 
     const data = {
         count: count,
-        posX, posY, velX, velY, faction, health, type,
+        posX, posY, velX, velY, faction, health, type, ability, abilityTimer,
         waveComplete: updateResult.waveComplete,
         waveState: waveState
     };
@@ -141,7 +143,9 @@ function sendState(updateResult = {}) {
         velY.buffer, 
         faction.buffer, 
         health.buffer,
-        type.buffer
+        type.buffer,
+        ability.buffer,
+        abilityTimer.buffer
     ];
 
     self.postMessage({

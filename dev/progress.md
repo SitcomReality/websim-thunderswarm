@@ -37,9 +37,13 @@ Goal: Establish a modular, high-performance architecture for the swarm engine.
 - **Added Type-based Upgrades: Mutation cards convert percentages of swarm to specialized types.**
 - **Visual Differentiation: Agents render with type-specific colors and sizes.**
 - **Extended Combat & Physics: Damage and speed vary by agent type; Scouts perceive 30% further.**
+- **Implemented Area-of-Effect Abilities: Shockwave (damage nearby enemies) and Healing Aura (restore allies).**
+- **Added ability-granting upgrades: Explosive Protocol and Regenerative Symbiosis unlock tactical abilities.**
 
 ### Next Steps
-1. Implement area-of-effect abilities (shockwave, healing aura).
-2. Add more upgrade synergies and exotic agent abilities.
-3. Polish UI to show swarm composition and type stats.
+1. Add more upgrade synergies and exotic agent abilities (pierce, stealth, regeneration).
+2. Implement ability visualization (visual effects on ability trigger).
+3. Polish UI to show swarm composition and type stats breakdown.
+4. Add environmental hazards and interactive obstacles.
+
 

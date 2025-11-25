@@ -181,5 +181,55 @@ export const Upgrades = [
             // This is applied via a runtime modifier in Combat/Flocking
             GameConfig.SCOUT_SPEED_BONUS = 1.5;
         }
+    },
+    
+    {
+        id: 'shockwave_unlock',
+        name: 'Explosive Protocol',
+        description: 'Grant 25% of swarm Shockwave: damages nearby enemies every 3s.',
+        flavor: 'Every impact matters.',
+        rarity: 'rare',
+        apply: (simulation) => {
+            const pool = simulation.pool;
+            const count = pool.count;
+            const faction = pool.faction;
+            const ability = pool.ability;
+            
+            let upgraded = 0;
+            const targetPercent = 0.25;
+            const targetCount = Math.floor(count * targetPercent);
+            
+            for (let i = 0; i < count && upgraded < targetCount; i++) {
+                if (faction[i] === GameConfig.FACTION_PLAYER && ability[i] === GameConfig.ABILITY_NONE) {
+                    ability[i] = GameConfig.ABILITY_SHOCKWAVE;
+                    upgraded++;
+                }
+            }
+        }
+    },
+    
+    {
+        id: 'healing_unlock',
+        name: 'Regenerative Symbiosis',
+        description: 'Grant 20% of swarm Healing Aura: restores nearby allies every 3s.',
+        flavor: 'Together, we endure.',
+        rarity: 'rare',
+        apply: (simulation) => {
+            const pool = simulation.pool;
+            const count = pool.count;
+            const faction = pool.faction;
+            const ability = pool.ability;
+            
+            let upgraded = 0;
+            const targetPercent = 0.2;
+            const targetCount = Math.floor(count * targetPercent);
+            
+            for (let i = 0; i < count && upgraded < targetCount; i++) {
+                if (faction[i] === GameConfig.FACTION_PLAYER && ability[i] === GameConfig.ABILITY_NONE) {
+                    ability[i] = GameConfig.ABILITY_HEALING_AURA;
+                    upgraded++;
+                }
+            }
+        }
     }
 ];

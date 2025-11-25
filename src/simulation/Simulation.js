@@ -9,6 +9,7 @@ import { Collision } from './behaviors/Collision.js';
 import { Terrain } from './Terrain.js';
 import { GameConfig } from '../config/GameConfig.js';
 import { WaveManager } from './WaveManager.js';
+import { Abilities } from './behaviors/Abilities.js';
 
 export class Simulation {
     constructor() {
@@ -23,6 +24,7 @@ export class Simulation {
         this.enemyAI = new EnemyAI();
         this.combat = new Combat();
         this.collision = new Collision();
+        this.abilities = new Abilities();
         this.waveManager = new WaveManager(this);
         this.input = null;
         
@@ -80,6 +82,7 @@ export class Simulation {
         this.flocking.apply(this.pool, this.spatialHash);
         this.enemyAI.apply(this.pool, playerCenterX, playerCenterY);
         this.combat.apply(this.pool, this.spatialHash);
+        this.abilities.apply(this.pool, this.spatialHash);
         
         // 2b. Interaction
         if (this.input) {
