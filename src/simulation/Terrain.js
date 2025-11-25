@@ -1,4 +1,4 @@
-import { createNoise2D } from 'simplex-noise';
+import SimplexNoise from 'simplex-noise';
 import { GameConfig } from '../config/GameConfig.js';
 
 export class Terrain {
@@ -12,7 +12,10 @@ export class Terrain {
     }
 
     generate(seed = Math.random()) {
-        const noise2D = createNoise2D(() => seed); // Use seed
+        // Create a SimplexNoise instance. The library expects a random function;
+        // providing a simple seeded constant function is acceptable for deterministic behaviour here.
+        const simplex = new SimplexNoise(() => seed);
+        const noise2D = simplex.noise2D.bind(simplex);
 
         // Settings for "Cavities and Caverns"
         // Lower scale = larger caves
