@@ -3,7 +3,7 @@ import { GameConfig } from '../config/GameConfig.js';
 
 export class SimulationBridge {
     constructor() {
-        console.log('[Bridge] Creating worker...');
+        // Create worker
         this.worker = new Worker(new URL('../worker/SimulationWorker.js', import.meta.url), { type: 'module' });
         
         this.pool = new AgentPool();
@@ -25,8 +25,6 @@ export class SimulationBridge {
 
         this.worker.onerror = (err) => {
             // Enhanced error logging for worker failures
-            console.error('[Bridge] Worker error (raw event):', err);
-
             const msg = err.message || '(no message)';
             const filename = err.filename || '(no filename)';
             const lineno = typeof err.lineno === 'number' ? err.lineno : '(no lineno)';
@@ -45,29 +43,22 @@ export class SimulationBridge {
 
         this.worker.onmessage = (e) => {
             const { type, payload } = e.data;
-            console.log('[Bridge] Received message:', type);
             
             if (type === 'RENDER') {
-                console.log('[Bridge] Setting pool from snapshot, count=', payload.count);
                 this.pool.setFromSnapshot(payload);
                 this.waveState = payload.waveState;
                 this.waveComplete = payload.waveComplete;
                 this.isBusy = false;
             } else if (type === 'TERRAIN') {
-                console.log('[Bridge] Received terrain data');
                 this.terrainData = payload;
                 if (this.onTerrainUpdate) {
-                    console.log('[Bridge] Calling terrain update handler');
                     this.onTerrainUpdate(payload);
-                } else {
-                    console.warn('[Bridge] No terrain update handler registered');
                 }
             } else if (type === 'ERROR') {
                 console.error('[Bridge] Worker error message:', payload.message);
             }
         };
 
-        console.log('[Bridge] Sending INIT to worker');
         this.worker.postMessage({
             type: 'INIT',
             payload: {
