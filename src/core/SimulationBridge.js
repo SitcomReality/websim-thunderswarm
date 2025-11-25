@@ -9,6 +9,8 @@ export class SimulationBridge {
         this.pool = new AgentPool();
         this.terrainData = null;
 
+        this.onRenderUpdate = null;
+
         this.isBusy = false;
         this.accumulatedTime = 0;
         
@@ -49,6 +51,7 @@ export class SimulationBridge {
                 this.waveState = payload.waveState;
                 this.waveComplete = payload.waveComplete;
                 this.isBusy = false;
+                if (this.onRenderUpdate) this.onRenderUpdate();
             } else if (type === 'TERRAIN') {
                 this.terrainData = payload;
                 if (this.onTerrainUpdate) {
@@ -75,6 +78,12 @@ export class SimulationBridge {
     regenerateMap() {
         this.worker.postMessage({
             type: 'REGENERATE_MAP'
+        });
+    }
+
+    startNextWave() {
+        this.worker.postMessage({
+            type: 'START_NEXT_WAVE'
         });
     }
 
@@ -122,5 +131,9 @@ export class SimulationBridge {
 
     setTerrainHandler(callback) {
         this.onTerrainUpdate = callback;
+    }
+
+    setRenderHandler(callback) {
+        this.onRenderUpdate = callback;
     }
 }

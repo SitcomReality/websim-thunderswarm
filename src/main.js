@@ -24,12 +24,6 @@ simulation.setInput(input);
 const renderer = new Renderer();
 console.log('[Main] Created Renderer');
 
-// Hook up terrain updates BEFORE any messages from worker
-simulation.setTerrainHandler((data) => {
-    console.log('[Main] Terrain handler called with data');
-    renderer.updateTerrain(data);
-});
-
 // Main Update Loop
 const update = (dt) => {
     simulation.update(dt);
@@ -46,6 +40,23 @@ const render = () => {
 // Start
 const loop = new GameLoop(update, render);
 console.log('[Main] Created GameLoop');
+
+// Hook up terrain updates
+simulation.setTerrainHandler((data) => {
+    console.log('[Main] Terrain handler called with data');
+    renderer.updateTerrain(data);
+    // Force draw if paused so we see the new terrain behind the interstitial
+    if (loop.paused) {
+        renderer.draw(simulation.pool);
+    }
+});
+
+simulation.setRenderHandler(() => {
+    // Force draw if paused so we see the new particles behind the interstitial
+    if (loop.paused) {
+        renderer.draw(simulation.pool);
+    }
+});
 
 // UI needs access to loop
 const ui = new GameUI(simulation, loop);

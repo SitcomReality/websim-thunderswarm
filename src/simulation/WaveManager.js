@@ -31,7 +31,7 @@ export class WaveManager {
         this.delayTimer = 0;
 
         // Respawn player particles if depleted
-        this.respawnPlayerParticles();
+        this.respawnPlayerParticles(true);
 
         // Ensure at least one enemy spawns immediately to kick off the wave
         // This avoids situations where a new wave starts but no enemies ever appear
@@ -40,8 +40,13 @@ export class WaveManager {
         }
     }
 
-    respawnPlayerParticles() {
+    respawnPlayerParticles(forceReset = false) {
         const pool = this.simulation.pool;
+        
+        if (forceReset) {
+            pool.clear();
+        }
+        
         let playerCount = 0;
         
         // Count existing players

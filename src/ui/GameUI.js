@@ -92,36 +92,12 @@ export class GameUI {
 
     prepareNextWave() {
         // This is called during the interstitial screen
-        // Regenerate map and reset players
-        this.simulation.regenerateMap();
-        this.resetPlayerParticles();
+        // Regenerate map and reset players via worker
+        this.simulation.startNextWave();
     }
 
     resetPlayerParticles() {
-        const pool = this.simulation.pool;
-        
-        // Remove all agents (player and enemy)
-        pool.clear();
-        
-        // Spawn fresh player particles at left spawn zone
-        const spawnCenterX = this.simulation.width * 0.15;
-        const spawnCenterY = this.simulation.height * 0.5;
-        const spawnRadius = 250;
-        const targetPlayerCount = 1000;
-
-        // If terrain helper is not available on SimulationBridge, fall back to simple random sampling
-        for (let i = 0; i < targetPlayerCount; i++) {
-            const angle = Math.random() * Math.PI * 2;
-            const r = Math.sqrt(Math.random()) * spawnRadius; // sqrt for more uniform circular density
-            let x = spawnCenterX + Math.cos(angle) * r;
-            let y = spawnCenterY + Math.sin(angle) * r;
-
-            // Clamp to world bounds as a safety
-            x = Math.max(0, Math.min(this.simulation.width - 1, x));
-            y = Math.max(0, Math.min(this.simulation.height - 1, y));
-
-            pool.add(x, y, GameConfig.FACTION_PLAYER, GameConfig.AGENT_TYPE_SOLDIER);
-        }
+        // Handled by worker's WaveManager.startWave()
     }
 
     update() {

@@ -55,6 +55,14 @@ self.onmessage = (e) => {
                     }
                 }
                 break;
+            case 'START_NEXT_WAVE':
+                if (simulation) {
+                    simulation.waveManager.startWave();
+                    // Send new map AND new state (respawned players)
+                    sendTerrain();
+                    sendState();
+                }
+                break;
         }
     } catch (err) {
         console.error('[Worker] Error:', err);
