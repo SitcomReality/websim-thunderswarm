@@ -102,7 +102,7 @@ export class WaveManager {
         this.simulation.pool.add(pos.x, pos.y, GameConfig.FACTION_ENEMY, GameConfig.AGENT_TYPE_SOLDIER);
 
         // Increment spawned counter here to keep all spawn paths consistent
-        this.enemiesSpawnedThisWave = (this.enemiesSpawnedThisWave || 0) + 1;
+        this.enemiesSpawnedThisWave++;
     }
 
     updateWaveProgress() {
