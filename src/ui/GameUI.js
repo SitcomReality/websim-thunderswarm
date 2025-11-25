@@ -90,7 +90,15 @@ export class GameUI {
     update() {
         if (this.statsDiv && this.simulation.pool) {
             const waveState = this.simulation.getWaveState();
-            const waveInfo = `Wave ${waveState.waveNumber} | Enemies: ${waveState.enemiesSpawnedThisWave}/${waveState.maxEnemiesPerWave}`;
+
+            // Compute live remaining enemies from the local pool for accurate UI updates
+            const pool = this.simulation.pool;
+            let liveEnemies = 0;
+            for (let i = 0; i < pool.count; i++) {
+                if (pool.faction[i] === GameConfig.FACTION_ENEMY) liveEnemies++;
+            }
+
+            const waveInfo = `Wave ${waveState.waveNumber} | Enemies: ${liveEnemies}/${waveState.maxEnemiesPerWave}`;
             this.statsDiv.textContent = `${waveInfo} | Agents: ${this.simulation.pool.count}`;
         }
     }
