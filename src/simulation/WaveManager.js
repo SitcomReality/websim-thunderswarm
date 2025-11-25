@@ -87,7 +87,6 @@ export class WaveManager {
 
             while (this.spawnTimer >= spawnInterval && this.enemiesSpawnedThisWave < this.maxEnemiesPerWave) {
                 this.spawnEnemy();
-                this.enemiesSpawnedThisWave++;
                 this.spawnTimer -= spawnInterval;
             }
         }
