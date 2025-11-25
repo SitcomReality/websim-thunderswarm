@@ -110,7 +110,10 @@ export class Renderer {
                 const brightness = 0.5 + (level / 7) * 0.5;
                 
                 const playerColor = `rgb(${Math.floor(rgb.r * brightness)},${Math.floor(rgb.g * brightness)},${Math.floor(rgb.b * brightness)})`;
-                const enemyColor = playerColor; // Enemies use same type colors
+                
+                // Enemies use a warm base color so they read immediately as hostile.
+                const enemyBaseRgb = this.hexToRgb(GameConfig.ENEMY_COLOR || '#ff4444');
+                const enemyColor = `rgb(${Math.floor(enemyBaseRgb.r * brightness)},${Math.floor(enemyBaseRgb.g * brightness)},${Math.floor(enemyBaseRgb.b * brightness)})`;
                 
                 this.playerColorPalettes[typeId].push(playerColor);
                 this.enemyColorPalettes[typeId].push(enemyColor);
