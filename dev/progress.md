@@ -27,12 +27,14 @@ Goal: Establish a modular, high-performance architecture for the swarm engine.
 - **Added "Mutate" dev button to test upgrades.**
 - **Created a set of 6 initial upgrades (Speed, Health, Cohesion, etc.).**
 - **Moved Simulation to Web Worker for performance stability.**
+- **Performance Optimization: Capped Combat neighbor checks (O(N) stability).**
+- **Performance Optimization: Updated Interaction to use SpatialHash.**
 
 ### Next Steps
-1. **Performance Optimization: Spatial Hash Neighbor Limit & Worker Sync.**
-   - Prevent O(N^2) slowdowns in dense clusters by capping neighbors in flocking.
-   - Prevent input lag spiral by syncing worker updates (Back-pressure).
+1. **Prevent input lag spiral by further syncing worker updates.**
+   - Currently handling back-pressure via `isBusy` flag. Monitor if more smoothing is needed.
 2. Add simple collision resolution (circles) so agents don't stack perfectly on top of each other.
+   - *Note: This helps performance by naturally reducing density.*
 3. Implement Wave Manager (spawn enemies in waves).
 4. Implement "Scout" or specialized agent types.
 

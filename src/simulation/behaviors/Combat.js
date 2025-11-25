@@ -16,9 +16,14 @@ export class Combat {
         const health = pool.health;
 
         const damage = GameConfig.COLLISION_DAMAGE;
+        const maxChecks = GameConfig.MAX_COMBAT_CHECKS;
+        let checks = 0;
 
         // Callback reused
         const callback = (otherIdx, distSq) => {
+            if (checks >= maxChecks) return true; // Abort search if we've checked enough neighbors
+            checks++;
+
             if (otherIdx === this.currentIdx) return;
 
             // Only interact with enemies
@@ -42,6 +47,7 @@ export class Combat {
             this.currentX = posX[i];
             this.currentY = posY[i];
             this.accumulatedDamage = 0;
+            checks = 0;
 
             spatialHash.query(this.currentX, this.currentY, queryRadius, callback);
 

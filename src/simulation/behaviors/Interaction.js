@@ -5,7 +5,7 @@ export class Interaction {
         this.radiusSq = GameConfig.INTERACTION_RADIUS * GameConfig.INTERACTION_RADIUS;
     }
 
-    apply(pool, input) {
+    apply(pool, input, spatialHash) {
         if (!input) return;
 
         const attract = input.isDown;
@@ -13,7 +13,6 @@ export class Interaction {
 
         if (!attract && !repel) return;
 
-        const count = pool.count;
         const posX = pool.posX;
         const posY = pool.posY;
         const accX = pool.accX;
@@ -26,34 +25,39 @@ export class Interaction {
         // Force Values
         const forceVal = attract ? GameConfig.MOUSE_ATTRACT_FORCE : -GameConfig.MOUSE_REPEL_FORCE;
 
-        for (let i = 0; i < count; i++) {
+        // Optimized: Use SpatialHash to only affect agents near mouse
+        // Note: This relies on Simulation passing spatialHash
+        
+        const callback = (i, distSq) => {
             // Only player responds to mouse
-            if (faction[i] !== GameConfig.FACTION_PLAYER) continue;
+            if (faction[i] !== GameConfig.FACTION_PLAYER) return;
 
+            // SpatialHash is coarse, so we double check actual radius
+            // distSq passed from SpatialHash is just a placeholder or cell-check, 
+            // we calculate real distance relative to mouse
+            
             const dx = mouseX - posX[i];
             const dy = mouseY - posY[i];
-            const distSq = dx * dx + dy * dy;
+            const realDistSq = dx * dx + dy * dy;
 
-            if (distSq < this.radiusSq && distSq > 0) {
-                const dist = Math.sqrt(distSq);
-
-                // Normalised vector * force
-                // We scale force by distance (stronger at center? or stronger at edge?)
-                // Standard steering seek is uniform, but for "gravity" feel:
-                // Let's make it stronger when closer, but clamped to avoid infinite kick.
-
-                // Simple seek:
-                // const f = forceVal;
-
-                // Gravity-like falloff:
-                // let f = forceVal / (dist * 0.1); 
-
+            if (realDistSq < this.radiusSq && realDistSq > 0) {
                 // Linear falloff (strongest at center, 0 at edge)
+                const dist = Math.sqrt(realDistSq);
                 const falloff = 1.0 - (dist / GameConfig.INTERACTION_RADIUS);
                 const f = forceVal * falloff;
 
                 accX[i] += (dx / dist) * f;
                 accY[i] += (dy / dist) * f;
+            }
+        };
+
+        if (spatialHash) {
+            spatialHash.query(mouseX, mouseY, GameConfig.INTERACTION_RADIUS, callback);
+        } else {
+            // Fallback for linear scan if no spatial hash provided
+            const count = pool.count;
+            for (let i = 0; i < count; i++) {
+                callback(i);
             }
         }
     }

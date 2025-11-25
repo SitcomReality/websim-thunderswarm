@@ -98,7 +98,7 @@ export class Simulation {
         
         // 2b. Interaction
         if (this.input) {
-            this.interaction.apply(this.pool, this.input);
+            this.interaction.apply(this.pool, this.input, this.spatialHash);
         }
 
         // 3. Integrate Physics

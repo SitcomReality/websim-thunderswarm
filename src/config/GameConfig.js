@@ -45,6 +45,7 @@ export const GameConfig = {
     // Combat
     AGENT_HEALTH: 50,
     COLLISION_DAMAGE: 1.0, // Damage per frame of contact
+    MAX_COMBAT_CHECKS: 15, // Optimization: Stop looking for collisions after checking this many neighbors
 
     // Interaction
     INTERACTION_RADIUS: 200,
