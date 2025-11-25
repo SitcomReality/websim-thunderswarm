@@ -6,6 +6,28 @@ let simulation = null;
 
 console.log('[Worker] Script loaded');
 
+self.addEventListener('error', (e) => {
+    // Log detailed error info inside the worker
+    console.error('[Worker] Uncaught error:', e.message, 'at', e.filename, ':', e.lineno, ':', e.colno);
+    if (e.error && e.error.stack) {
+        console.error('[Worker] Stack:', e.error.stack);
+    }
+
+    // Forward error details to main thread
+    self.postMessage({
+        type: 'ERROR',
+        payload: {
+            message: e.message,
+            filename: e.filename,
+            lineno: e.lineno,
+            colno: e.colno
+        }
+    });
+
+    // Prevent default to avoid duplicate generic error events in some browsers
+    e.preventDefault();
+});
+
 self.onmessage = (e) => {
     const { type, payload } = e.data;
     console.log('[Worker] Received:', type, payload);

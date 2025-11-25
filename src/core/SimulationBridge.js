@@ -24,7 +24,23 @@ export class SimulationBridge {
         this.input = null;
 
         this.worker.onerror = (err) => {
-            console.error('[Bridge] Worker error:', err);
+            // Enhanced error logging for worker failures
+            console.error('[Bridge] Worker error (raw event):', err);
+
+            const msg = err.message || '(no message)';
+            const filename = err.filename || '(no filename)';
+            const lineno = typeof err.lineno === 'number' ? err.lineno : '(no lineno)';
+            const colno = typeof err.colno === 'number' ? err.colno : '(no colno)';
+            const stack = err.error && err.error.stack ? err.error.stack : '(no stack)';
+
+            console.error(
+                '[Bridge] Worker error details:',
+                '\n  message:', msg,
+                '\n  file   :', filename,
+                '\n  line   :', lineno,
+                '\n  column :', colno,
+                '\n  stack  :', stack
+            );
         };
 
         this.worker.onmessage = (e) => {
