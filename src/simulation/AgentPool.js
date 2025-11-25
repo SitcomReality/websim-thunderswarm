@@ -18,9 +18,12 @@ export class AgentPool {
         
         // Health
         this.health = new Float32Array(capacity);
+        
+        // Agent Type: 0 = Soldier, 1 = Scout, 2 = Tank, 3 = Bomber
+        this.type = new Uint8Array(capacity);
     }
 
-    add(x, y, faction = 0) {
+    add(x, y, faction = 0, type = GameConfig.AGENT_TYPE_SOLDIER) {
         if (this.count >= this.capacity) return -1;
         
         const i = this.count++;
@@ -31,7 +34,10 @@ export class AgentPool {
         this.accX[i] = 0;
         this.accY[i] = 0;
         this.faction[i] = faction;
-        this.health[i] = GameConfig.AGENT_HEALTH;
+        this.type[i] = type;
+        
+        const typeStat = GameConfig.AGENT_TYPE_STATS[type];
+        this.health[i] = GameConfig.AGENT_HEALTH * typeStat.healthMult;
         
         return i;
     }
@@ -48,6 +54,7 @@ export class AgentPool {
             this.accY[i] = this.accY[last];
             this.faction[i] = this.faction[last];
             this.health[i] = this.health[last];
+            this.type[i] = this.type[last];
         }
         this.count--;
     }
@@ -60,9 +67,11 @@ export class AgentPool {
         this.velY.set(data.velY);
         this.faction.set(data.faction);
         this.health.set(data.health);
+        this.type.set(data.type);
     }
 
     clear() {
         this.count = 0;
     }
 }
+

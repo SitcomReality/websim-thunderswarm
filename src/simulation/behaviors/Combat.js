@@ -14,8 +14,9 @@ export class Combat {
         const posY = pool.posY;
         const faction = pool.faction;
         const health = pool.health;
+        const type = pool.type;
 
-        const damage = GameConfig.COLLISION_DAMAGE;
+        const baseDamage = GameConfig.COLLISION_DAMAGE;
         const maxChecks = GameConfig.MAX_COMBAT_CHECKS;
         let checks = 0;
 
@@ -35,7 +36,9 @@ export class Combat {
             const dSq = dx * dx + dy * dy;
 
             if (dSq < this.collisionDistSq) {
-                this.accumulatedDamage += damage;
+                // Apply type-based damage multiplier
+                const dmg = baseDamage * GameConfig.AGENT_TYPE_STATS[this.currentType].damageMult;
+                this.accumulatedDamage += dmg;
             }
         };
 
@@ -44,6 +47,7 @@ export class Combat {
         for (let i = 0; i < count; i++) {
             this.currentIdx = i;
             this.currentFaction = faction[i];
+            this.currentType = type[i];
             this.currentX = posX[i];
             this.currentY = posY[i];
             this.accumulatedDamage = 0;

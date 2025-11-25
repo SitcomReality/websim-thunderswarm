@@ -66,7 +66,7 @@ export class WaveManager {
 
             for (let i = 0; i < respawnCount; i++) {
                 const pos = this.simulation.terrain.getRandomOpenPoint(spawnCenterX, spawnCenterY, spawnRadius);
-                pool.add(pos.x, pos.y, GameConfig.FACTION_PLAYER);
+                pool.add(pos.x, pos.y, GameConfig.FACTION_PLAYER, GameConfig.AGENT_TYPE_SOLDIER);
             }
         }
     }
@@ -101,7 +101,7 @@ export class WaveManager {
         const spawnRadius = 250;
 
         const pos = this.simulation.terrain.getRandomOpenPoint(spawnCenterX, spawnCenterY, spawnRadius);
-        this.simulation.pool.add(pos.x, pos.y, GameConfig.FACTION_ENEMY);
+        this.simulation.pool.add(pos.x, pos.y, GameConfig.FACTION_ENEMY, GameConfig.AGENT_TYPE_SOLDIER);
     }
 
     updateWaveProgress() {

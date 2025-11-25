@@ -9,8 +9,9 @@ export class Integrator {
         const velY = pool.velY;
         const accX = pool.accX;
         const accY = pool.accY;
+        const type = pool.type;
         
-        const maxSpeed = GameConfig.MAX_SPEED;
+        const baseMaxSpeed = GameConfig.MAX_SPEED;
         const friction = GameConfig.FRICTION;
 
         for (let i = 0; i < count; i++) {
@@ -44,7 +45,9 @@ export class Integrator {
             velX[i] *= friction;
             velY[i] *= friction;
 
-            // Speed limit
+            // Speed limit with type modifier
+            const typeStat = GameConfig.AGENT_TYPE_STATS[type[i]];
+            const maxSpeed = baseMaxSpeed * typeStat.speedMult;
             const speedSq = velX[i] * velX[i] + velY[i] * velY[i];
             if (speedSq > maxSpeed * maxSpeed) {
                 const scale = maxSpeed / Math.sqrt(speedSq);

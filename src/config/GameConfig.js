@@ -19,6 +19,20 @@ export const GameConfig = {
     FACTION_ENEMY: 1,
     ENEMY_COLOR: '#ff4444',
     
+    // Agent Types
+    AGENT_TYPE_SOLDIER: 0,
+    AGENT_TYPE_SCOUT: 1,
+    AGENT_TYPE_TANK: 2,
+    AGENT_TYPE_BOMBER: 3,
+    
+    // Type Stats (multipliers applied to base stats)
+    AGENT_TYPE_STATS: {
+        0: { healthMult: 1.0, speedMult: 1.0, damageMult: 1.0, radiusMult: 1.0, color: '#00ffcc' },      // Soldier
+        1: { healthMult: 0.5, speedMult: 1.8, damageMult: 0.6, radiusMult: 0.7, color: '#00ff88' },      // Scout
+        2: { healthMult: 2.0, speedMult: 0.6, damageMult: 1.5, radiusMult: 1.3, color: '#0088ff' },      // Tank
+        3: { healthMult: 0.8, speedMult: 1.2, damageMult: 3.0, radiusMult: 0.9, color: '#ff8800' }       // Bomber
+    },
+    
     // Spatial Grid
     GRID_CELL_SIZE: 50, // Should be >= max perception radius
     

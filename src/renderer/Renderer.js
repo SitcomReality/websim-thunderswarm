@@ -93,23 +93,38 @@ export class Renderer {
     }
 
     initColorPalettes() {
-        this.playerColorPalette = [];
-        this.enemyColorPalette = [];
+        this.playerColorPalettes = {};
+        this.enemyColorPalettes = {};
         
-        // Base colors (full health)
-        const basePlayerR = 0, basePlayerG = 255, basePlayerB = 204;   // #00ffcc
-        const baseEnemyR = 255, baseEnemyG = 68, baseEnemyB = 68;     // #ff4444
-        
-        // Generate 8 brightness levels: 0.5 (50% dark at 0 health) to 1.0 (full brightness)
-        for (let level = 0; level < 8; level++) {
-            const brightness = 0.5 + (level / 7) * 0.5;
+        // Generate color palettes for each agent type
+        const typeCount = 4; // 4 types
+        for (let typeId = 0; typeId < typeCount; typeId++) {
+            const baseColor = GameConfig.AGENT_TYPE_STATS[typeId].color;
+            const rgb = this.hexToRgb(baseColor);
             
-            const playerColor = `rgb(${Math.floor(basePlayerR * brightness)},${Math.floor(basePlayerG * brightness)},${Math.floor(basePlayerB * brightness)})`;
-            const enemyColor = `rgb(${Math.floor(baseEnemyR * brightness)},${Math.floor(baseEnemyG * brightness)},${Math.floor(baseEnemyB * brightness)})`;
+            this.playerColorPalettes[typeId] = [];
+            this.enemyColorPalettes[typeId] = [];
             
-            this.playerColorPalette.push(playerColor);
-            this.enemyColorPalette.push(enemyColor);
+            // Generate 8 brightness levels: 0.5 to 1.0
+            for (let level = 0; level < 8; level++) {
+                const brightness = 0.5 + (level / 7) * 0.5;
+                
+                const playerColor = `rgb(${Math.floor(rgb.r * brightness)},${Math.floor(rgb.g * brightness)},${Math.floor(rgb.b * brightness)})`;
+                const enemyColor = playerColor; // Enemies use same type colors
+                
+                this.playerColorPalettes[typeId].push(playerColor);
+                this.enemyColorPalettes[typeId].push(enemyColor);
+            }
         }
+    }
+
+    hexToRgb(hex) {
+        const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+        return result ? {
+            r: parseInt(result[1], 16),
+            g: parseInt(result[2], 16),
+            b: parseInt(result[3], 16)
+        } : { r: 0, g: 255, b: 204 };
     }
 
     resize() {
@@ -142,40 +157,49 @@ export class Renderer {
         const posY = pool.posY;
         const health = pool.health;
         const faction = pool.faction;
+        const type = pool.type;
         
         const radius = GameConfig.AGENT_RADIUS;
         const size = radius * 2;
         const maxHealth = GameConfig.AGENT_HEALTH;
 
-        // Render by (faction, brightness_level) to batch fillStyle calls
-        for (let brightnessLevel = 0; brightnessLevel < 8; brightnessLevel++) {
-            // Draw players at this brightness level
-            ctx.fillStyle = this.playerColorPalette[brightnessLevel];
-            ctx.beginPath();
-            for (let i = 0; i < count; i++) {
-                if (faction[i] === GameConfig.FACTION_PLAYER) {
-                    const healthRatio = health[i] / maxHealth;
-                    const level = Math.max(0, Math.min(7, Math.floor(healthRatio * 8)));
-                    if (level === brightnessLevel) {
-                        ctx.rect(posX[i] - radius, posY[i] - radius, size, size);
+        // Render by (type, brightness_level) to batch fillStyle calls
+        for (let typeId = 0; typeId < 4; typeId++) {
+            for (let brightnessLevel = 0; brightnessLevel < 8; brightnessLevel++) {
+                // Draw players at this type and brightness level
+                ctx.fillStyle = this.playerColorPalettes[typeId][brightnessLevel];
+                ctx.beginPath();
+                for (let i = 0; i < count; i++) {
+                    if (faction[i] === GameConfig.FACTION_PLAYER && type[i] === typeId) {
+                        const typeStat = GameConfig.AGENT_TYPE_STATS[typeId];
+                        const maxHealthForType = GameConfig.AGENT_HEALTH * typeStat.healthMult;
+                        const healthRatio = health[i] / maxHealthForType;
+                        const level = Math.max(0, Math.min(7, Math.floor(healthRatio * 8)));
+                        if (level === brightnessLevel) {
+                            const drawRadius = radius * typeStat.radiusMult;
+                            ctx.rect(posX[i] - drawRadius, posY[i] - drawRadius, drawRadius * 2, drawRadius * 2);
+                        }
                     }
                 }
-            }
-            ctx.fill();
+                ctx.fill();
 
-            // Draw enemies at this brightness level
-            ctx.fillStyle = this.enemyColorPalette[brightnessLevel];
-            ctx.beginPath();
-            for (let i = 0; i < count; i++) {
-                if (faction[i] === GameConfig.FACTION_ENEMY) {
-                    const healthRatio = health[i] / maxHealth;
-                    const level = Math.max(0, Math.min(7, Math.floor(healthRatio * 8)));
-                    if (level === brightnessLevel) {
-                        ctx.rect(posX[i] - radius, posY[i] - radius, size, size);
+                // Draw enemies at this type and brightness level
+                ctx.fillStyle = this.enemyColorPalettes[typeId][brightnessLevel];
+                ctx.beginPath();
+                for (let i = 0; i < count; i++) {
+                    if (faction[i] === GameConfig.FACTION_ENEMY && type[i] === typeId) {
+                        const typeStat = GameConfig.AGENT_TYPE_STATS[typeId];
+                        const maxHealthForType = GameConfig.AGENT_HEALTH * typeStat.healthMult;
+                        const healthRatio = health[i] / maxHealthForType;
+                        const level = Math.max(0, Math.min(7, Math.floor(healthRatio * 8)));
+                        if (level === brightnessLevel) {
+                            const drawRadius = radius * typeStat.radiusMult;
+                            ctx.rect(posX[i] - drawRadius, posY[i] - drawRadius, drawRadius * 2, drawRadius * 2);
+                        }
                     }
                 }
+                ctx.fill();
             }
-            ctx.fill();
         }
     }
 }

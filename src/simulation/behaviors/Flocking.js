@@ -26,6 +26,7 @@ export class Flocking {
         const accX = pool.accX;
         const accY = pool.accY;
         const faction = pool.faction;
+        const type = pool.type;
 
         // Local variables for accumulation to avoid object creation
         let alignX, alignY, cohX, cohY, sepX, sepY;
@@ -36,6 +37,9 @@ export class Flocking {
         const wC = this.weightCohesion;
         const wS = this.weightSeparation;
         const maxNeighbors = GameConfig.MAX_NEIGHBORS;
+
+        // Scout perception bonus
+        const scoutPerceptionBonus = 1.3; // Scouts can perceive 30% further
 
         // Re-use logic
         const callback = (otherIdx, limitSq) => {
@@ -51,7 +55,11 @@ export class Flocking {
             const dy = posY[otherIdx] - this.currentY;
             const dSq = dx * dx + dy * dy;
 
-            if (dSq < this.perceptionSq && dSq > 0) {
+            // Scouts have extended perception
+            const effectivePerceptionSq = this.perceptionSq * 
+                (type[this.currentIdx] === GameConfig.AGENT_TYPE_SCOUT ? (scoutPerceptionBonus * scoutPerceptionBonus) : 1.0);
+
+            if (dSq < effectivePerceptionSq && dSq > 0) {
                 // Alignment
                 alignX += velX[otherIdx];
                 alignY += velY[otherIdx];

@@ -33,9 +33,13 @@ Goal: Establish a modular, high-performance architecture for the swarm engine.
 - **Implemented Wave Manager to spawn enemies in waves with scaling difficulty.**
 - **Implemented Rogue-lite Progression: Upgrades trigger automatically between waves.**
 - **Fixed critical bug: Resolved Web Worker module import crash (Simplex Noise) causing "Wave 0" stall.**
+- **Implemented Agent Type System: Scout, Tank, Bomber, Soldier with distinct stat multipliers.**
+- **Added Type-based Upgrades: Mutation cards convert percentages of swarm to specialized types.**
+- **Visual Differentiation: Agents render with type-specific colors and sizes.**
+- **Extended Combat & Physics: Damage and speed vary by agent type; Scouts perceive 30% further.**
 
 ### Next Steps
-1. Implement "Scout" or specialized agent types.
-2. Polish visual effects for combat and death.
-3. Add more upgrade variety and synergy mechanics.
+1. Implement area-of-effect abilities (shockwave, healing aura).
+2. Add more upgrade synergies and exotic agent abilities.
+3. Polish UI to show swarm composition and type stats.
 
