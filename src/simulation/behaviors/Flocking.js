@@ -1,6 +1,9 @@
 import { GameConfig } from '../../config/GameConfig.js';
 
 export class Flocking {
+    // Tunable Parameters
+    static SCOUT_PERCEPTION_BONUS = 1.3; // How much further scouts perceive
+    
     constructor() {
         this.perceptionSq = GameConfig.PERCEPTION_RADIUS * GameConfig.PERCEPTION_RADIUS;
         this.separationSq = GameConfig.SEPARATION_DISTANCE * GameConfig.SEPARATION_DISTANCE;
@@ -39,7 +42,7 @@ export class Flocking {
         const maxNeighbors = GameConfig.MAX_NEIGHBORS;
 
         // Scout perception bonus
-        const scoutPerceptionBonus = 1.3; // Scouts can perceive 30% further
+        const scoutPerceptionBonus = Flocking.SCOUT_PERCEPTION_BONUS;
 
         // Re-use logic
         const callback = (otherIdx, limitSq) => {

@@ -1,6 +1,12 @@
 import { GameConfig } from '../../config/GameConfig.js';
 
 export class Collision {
+    // Tunable Parameters
+    static PENETRATION_SHARE = 0.5;      // Fraction of penetration depth pushed (0.5 = split evenly, lower = less displacement)
+    static SINGULARITY_NUDGE = 0.1;      // Jitter amount for exact overlaps
+    static MAX_CHECKS = 20;               // Max collisions to resolve per agent
+    static MAX_SCANS = 200;               // Max neighbors to scan
+    
     constructor() {
         this.radius = GameConfig.AGENT_RADIUS;
         // Collision distance is diameter (radius + radius)
@@ -15,8 +21,10 @@ export class Collision {
         
         const minDst = this.diameter;
         const minDstSq = this.diameterSq;
-        const maxChecks = GameConfig.MAX_COLLISION_CHECKS || 20;
-        const maxScans = GameConfig.MAX_COLLISION_SCANS || 200;
+        const maxChecks = Collision.MAX_CHECKS;
+        const maxScans = Collision.MAX_SCANS;
+        const penetrationShare = Collision.PENETRATION_SHARE;
+        const singularityNudge = Collision.SINGULARITY_NUDGE;
         
         let checks = 0;
         let scans = 0;
@@ -50,8 +58,8 @@ export class Collision {
                     const nx = dx / dist;
                     const ny = dy / dist;
 
-                    // Move 'current' agent away by half penetration (sharing the displacement)
-                    const move = penetration * 0.5;
+                    // Move 'current' agent away by penetration share (configurable split)
+                    const move = penetration * penetrationShare;
                     
                     // Accumulate displacement
                     this.accumDX -= nx * move;
@@ -59,7 +67,7 @@ export class Collision {
                 } else {
                     // Exact overlap (Singularity): Apply random jitter
                     const angle = Math.random() * Math.PI * 2;
-                    const nudge = 0.1;
+                    const nudge = singularityNudge;
                     this.accumDX += Math.cos(angle) * nudge;
                     this.accumDY += Math.sin(angle) * nudge;
                 }

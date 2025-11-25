@@ -1,6 +1,12 @@
 import { GameConfig } from '../../config/GameConfig.js';
 
 export class Density {
+    // Tunable Parameters
+    static GRADIENT_COEFFICIENT = 30.0;     // Strength of density gradient flow (higher = stronger pressure to spread)
+    static EXPANSION_STRENGTH_MULT = 20.0;  // Multiplier for expansion force when overcrowded
+    static EXPANSION_CAP = 1500.0;          // Maximum expansion force magnitude
+    static JITTER_STRENGTH = 1.0;           // Nudge amount for singularity breaking
+    
     apply(pool, spatialHash) {
         const cellHead = spatialHash.cellHead;
         const nextAgent = spatialHash.nextAgent;
@@ -19,10 +25,10 @@ export class Density {
         
         const maxPerCell = GameConfig.MAX_AGENTS_PER_CELL;
         const pushForce = GameConfig.DENSITY_PUSH_FORCE;
-        // Gradient strength: Controls how strongly agents flow from high to low density areas
-        // A value around 20-30 provides enough pressure to prevent agents from stacking
-        // without causing violent explosions.
-        const gradCoeff = 30.0; 
+        const gradCoeff = Density.GRADIENT_COEFFICIENT;
+        const expansionMult = Density.EXPANSION_STRENGTH_MULT;
+        const expansionCap = Density.EXPANSION_CAP;
+        const jitterStrength = Density.JITTER_STRENGTH;
 
         // Step 1: Calculate Faction Density and Centroids per cell
         // We calculate counts and spatial sums in the first pass
@@ -86,7 +92,7 @@ export class Density {
                 
                 // Force scales with overcrowding
                 const overload = count - maxPerCell;
-                expansionStrength = Math.min(overload * 20.0, pushForce);
+                expansionStrength = Math.min(overload * expansionMult, expansionCap);
             }
 
             // Apply forces to all agents of this faction in this cell
@@ -110,8 +116,8 @@ export class Density {
                         } else {
                             // Jitter to break singularities
                             const angle = Math.random() * Math.PI * 2;
-                            accX[agentIndex] += Math.cos(angle) * expansionStrength;
-                            accY[agentIndex] += Math.sin(angle) * expansionStrength;
+                            accX[agentIndex] += Math.cos(angle) * expansionStrength * jitterStrength;
+                            accY[agentIndex] += Math.sin(angle) * expansionStrength * jitterStrength;
                         }
                     }
                 }

@@ -1,8 +1,12 @@
 import { GameConfig } from '../../config/GameConfig.js';
 
 export class Interaction {
+    // Tunable Parameters
+    static FALLOFF_POWER = 1.0;  // Curve of force falloff (1.0 = linear, >1 = sharper drop-off, <1 = gentler)
+    
     constructor() {
         this.radiusSq = GameConfig.INTERACTION_RADIUS * GameConfig.INTERACTION_RADIUS;
+        this.radiusForce = GameConfig.INTERACTION_RADIUS;
     }
 
     apply(pool, input, spatialHash) {
@@ -24,26 +28,20 @@ export class Interaction {
 
         // Force Values
         const forceVal = attract ? GameConfig.MOUSE_ATTRACT_FORCE : -GameConfig.MOUSE_REPEL_FORCE;
-
-        // Optimized: Use SpatialHash to only affect agents near mouse
-        // Note: This relies on Simulation passing spatialHash
+        const falloffPower = Interaction.FALLOFF_POWER;
         
         const callback = (i, distSq) => {
             // Only player responds to mouse
             if (faction[i] !== GameConfig.FACTION_PLAYER) return;
 
-            // SpatialHash is coarse, so we double check actual radius
-            // distSq passed from SpatialHash is just a placeholder or cell-check, 
-            // we calculate real distance relative to mouse
-            
             const dx = mouseX - posX[i];
             const dy = mouseY - posY[i];
             const realDistSq = dx * dx + dy * dy;
 
             if (realDistSq < this.radiusSq && realDistSq > 0) {
-                // Linear falloff (strongest at center, 0 at edge)
+                // Customizable falloff curve
                 const dist = Math.sqrt(realDistSq);
-                const falloff = 1.0 - (dist / GameConfig.INTERACTION_RADIUS);
+                const falloff = Math.pow(1.0 - (dist / this.radiusForce), falloffPower);
                 const f = forceVal * falloff;
 
                 accX[i] += (dx / dist) * f;
@@ -54,7 +52,6 @@ export class Interaction {
         if (spatialHash) {
             spatialHash.query(mouseX, mouseY, GameConfig.INTERACTION_RADIUS, callback);
         } else {
-            // Fallback for linear scan if no spatial hash provided
             const count = pool.count;
             for (let i = 0; i < count; i++) {
                 callback(i);
