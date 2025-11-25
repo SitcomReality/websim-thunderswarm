@@ -14,6 +14,28 @@ export class Integrator {
         const friction = GameConfig.FRICTION;
 
         for (let i = 0; i < count; i++) {
+            // Anti-Stuck: Check if currently inside a wall
+            if (terrain && terrain.isWall(posX[i], posY[i])) {
+                // Apply a gentle force towards the map center to guide them out
+                const centerX = width * 0.5;
+                const centerY = height * 0.5;
+                const dx = centerX - posX[i];
+                const dy = centerY - posY[i];
+                const dist = Math.sqrt(dx * dx + dy * dy) || 1.0;
+                
+                // Nudge position directly
+                const nudge = 1.0; 
+                posX[i] += (dx / dist) * nudge;
+                posY[i] += (dy / dist) * nudge;
+                
+                // Dampen velocity to prevent erratic bouncing while stuck
+                velX[i] *= 0.1;
+                velY[i] *= 0.1;
+                
+                // Skip normal integration for this particle this frame
+                continue;
+            }
+
             // Apply acceleration to velocity
             velX[i] += accX[i] * dt;
             velY[i] += accY[i] * dt;

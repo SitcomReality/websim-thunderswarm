@@ -50,7 +50,28 @@ export class Terrain {
             }
         }
 
-        // 3. Clear Spawn Zones
+        // 3. Smooth / Despeckle (Remove single isolated walls and holes)
+        for (let y = 1; y < this.rows - 1; y++) {
+            for (let x = 1; x < this.cols - 1; x++) {
+                const idx = y * this.cols + x;
+                const isWall = this.grid[idx] === 1;
+                
+                // Count cardinal neighbors (up, down, left, right)
+                let cardinalWalls = 0;
+                if (this.grid[idx - 1] === 1) cardinalWalls++; // Left
+                if (this.grid[idx + 1] === 1) cardinalWalls++; // Right
+                if (this.grid[idx - this.cols] === 1) cardinalWalls++; // Up
+                if (this.grid[idx + this.cols] === 1) cardinalWalls++; // Down
+                
+                if (isWall && cardinalWalls === 0) {
+                    this.grid[idx] = 0; // Remove isolated wall
+                } else if (!isWall && cardinalWalls === 4) {
+                    this.grid[idx] = 1; // Fill isolated hole
+                }
+            }
+        }
+
+        // 4. Clear Spawn Zones
         // Player Left: Center-ish Left
         this.clearZone(this.width * 0.15, this.height * 0.5, 300);
 

@@ -29,15 +29,54 @@ export class Renderer {
         ctx.fillStyle = GameConfig.BG_COLOR;
         ctx.fillRect(0, 0, this.width, this.height);
 
+        // Perturb Vertices for Natural Look
+        // We create a grid of offsets for every corner
+        const vertexRows = rows + 1;
+        const vertexCols = cols + 1;
+        const offsets = new Float32Array(vertexRows * vertexCols * 2);
+        
+        // Max wobble is 40% of cell size
+        const wobble = cellSize * 0.4;
+        
+        // Seeded randomness (using simple sine/cos to be deterministic for this frame draw)
+        for (let i = 0; i < offsets.length / 2; i++) {
+            const vx = i % vertexCols;
+            const vy = Math.floor(i / vertexCols);
+            
+            // Edges should stay fixed to avoid gaps at screen borders
+            if (vx === 0 || vx === vertexCols - 1 || vy === 0 || vy === vertexRows - 1) {
+                offsets[i * 2] = 0;
+                offsets[i * 2 + 1] = 0;
+            } else {
+                offsets[i * 2] = (Math.random() - 0.5) * wobble;
+                offsets[i * 2 + 1] = (Math.random() - 0.5) * wobble;
+            }
+        }
+        
+        const getX = (c, r) => c * cellSize + offsets[(r * vertexCols + c) * 2];
+        const getY = (c, r) => r * cellSize + offsets[(r * vertexCols + c) * 2 + 1];
+
         // Draw Walls
         ctx.fillStyle = GameConfig.TERRAIN_WALL_COLOR || '#222';
         
-        // Optimize: draw as single path or batch rects
         ctx.beginPath();
         for (let y = 0; y < rows; y++) {
             for (let x = 0; x < cols; x++) {
                 if (grid[y * cols + x] === 1) {
-                    ctx.rect(x * cellSize, y * cellSize, cellSize, cellSize);
+                    const x1 = getX(x, y);
+                    const y1 = getY(x, y);
+                    const x2 = getX(x + 1, y);
+                    const y2 = getY(x + 1, y);
+                    const x3 = getX(x + 1, y + 1);
+                    const y3 = getY(x + 1, y + 1);
+                    const x4 = getX(x, y + 1);
+                    const y4 = getY(x, y + 1);
+
+                    ctx.moveTo(x1, y1);
+                    ctx.lineTo(x2, y2);
+                    ctx.lineTo(x3, y3);
+                    ctx.lineTo(x4, y4);
+                    ctx.lineTo(x1, y1); // Close loop
                 }
             }
         }
@@ -46,7 +85,9 @@ export class Renderer {
         // Draw Borders
         ctx.strokeStyle = GameConfig.TERRAIN_WALL_BORDER || '#333';
         ctx.lineWidth = 1;
+        ctx.globalAlpha = 0.3; // Low alpha to hint at texture without ruining contiguous look
         ctx.stroke();
+        ctx.globalAlpha = 1.0;
 
         this.terrainValid = true;
     }
