@@ -230,6 +230,13 @@ export class UpgradeUI {
 
     selectUpgrade(upgrade) {
         this.upgradeManager.applyUpgrade(upgrade);
+
+        // Trigger map/player reset immediately so terrain changes start right away,
+        // rather than waiting for the interstitial overlay to be displayed.
+        if (this.onInterstitial) {
+            this.onInterstitial();
+        }
+
         this.showInterstitial();
     }
 
@@ -254,9 +261,7 @@ export class UpgradeUI {
             this.container.appendChild(this.overlay);
             
             // Call the interstitial callback to reset map and players
-            if (this.onInterstitial) {
-                this.onInterstitial();
-            }
+            // (moved to selectUpgrade so it is not called here anymore)
             
             // After 2 seconds, fade out and resume
             setTimeout(() => {
