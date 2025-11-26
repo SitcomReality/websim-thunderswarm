@@ -15,24 +15,43 @@ export class Integrator {
         const friction = GameConfig.FRICTION;
 
         for (let i = 0; i < count; i++) {
-            // Anti-Stuck: Check if currently inside a wall
+            // Anti-Stuck: If currently inside a wall, nudge toward nearest open space instead of toward map center
             if (terrain && terrain.isWall(posX[i], posY[i])) {
-                // Apply a gentle force towards the map center to guide them out
-                const centerX = width * 0.5;
-                const centerY = height * 0.5;
-                const dx = centerX - posX[i];
-                const dy = centerY - posY[i];
-                const dist = Math.sqrt(dx * dx + dy * dy) || 1.0;
-                
-                // Nudge position directly
-                const nudge = 1.0; 
-                posX[i] += (dx / dist) * nudge;
-                posY[i] += (dy / dist) * nudge;
-                
-                // Dampen velocity to prevent erratic bouncing while stuck
-                velX[i] *= 0.1;
-                velY[i] *= 0.1;
-                
+                let freed = false;
+                const sampleRadius = 6;
+                const samples = 12;
+
+                for (let s = 0; s < samples; s++) {
+                    const angle = (Math.PI * 2 * s) / samples;
+                    const tx = posX[i] + Math.cos(angle) * sampleRadius;
+                    const ty = posY[i] + Math.sin(angle) * sampleRadius;
+                    if (!terrain.isWall(tx, ty)) {
+                        // Move directly toward this nearby free point
+                        posX[i] = tx;
+                        posY[i] = ty;
+                        velX[i] *= 0.1;
+                        velY[i] *= 0.1;
+                        freed = true;
+                        break;
+                    }
+                }
+
+                if (!freed) {
+                    // Fallback: gently nudge toward map center if no local free space found
+                    const centerX = width * 0.5;
+                    const centerY = height * 0.5;
+                    const dx = centerX - posX[i];
+                    const dy = centerY - posY[i];
+                    const dist = Math.sqrt(dx * dx + dy * dy) || 1.0;
+                    
+                    const nudge = 1.0; 
+                    posX[i] += (dx / dist) * nudge;
+                    posY[i] += (dy / dist) * nudge;
+                    
+                    velX[i] *= 0.1;
+                    velY[i] *= 0.1;
+                }
+
                 // Skip normal integration for this particle this frame
                 continue;
             }
@@ -56,34 +75,54 @@ export class Integrator {
             }
 
             // Calculate next position
-            let nextX = posX[i] + velX[i] * dt;
-            let nextY = posY[i] + velY[i] * dt;
+            let startX = posX[i];
+            let startY = posY[i];
+            let nextX = startX + velX[i] * dt;
+            let nextY = startY + velY[i] * dt;
 
             // Reset acceleration
             accX[i] = 0;
             accY[i] = 0;
 
-            // Terrain Collision (Walls)
-            if (terrain && terrain.isWall(nextX, nextY)) {
-                // Simple bounce: Check X and Y independently to determine normal roughly
-                const isWallX = terrain.isWall(nextX, posY[i]);
-                const isWallY = terrain.isWall(posX[i], nextY);
-                
-                if (isWallX) {
-                    velX[i] *= -0.8; // Bounce with energy loss
-                    nextX = posX[i]; // Stay at previous valid X
+            // Terrain Collision (Walls) with segment clamping to prevent corner tunneling
+            if (terrain) {
+                if (terrain.isWall(nextX, nextY)) {
+                    // Binary search along the movement segment to find last non-wall point
+                    let tMin = 0.0;
+                    let tMax = 1.0;
+                    let safeX = startX;
+                    let safeY = startY;
+
+                    // Limit iterations to keep this cheap
+                    for (let iter = 0; iter < 6; iter++) {
+                        const tMid = (tMin + tMax) * 0.5;
+                        const testX = startX + (nextX - startX) * tMid;
+                        const testY = startY + (nextY - startY) * tMid;
+
+                        if (terrain.isWall(testX, testY)) {
+                            tMax = tMid;
+                        } else {
+                            tMin = tMid;
+                            safeX = testX;
+                            safeY = testY;
+                        }
+                    }
+
+                    nextX = safeX;
+                    nextY = safeY;
+
+                    // Damp velocity when hitting a wall
+                    velX[i] *= 0.4;
+                    velY[i] *= 0.4;
                 }
-                if (isWallY) {
-                    velY[i] *= -0.8;
-                    nextY = posY[i];
-                }
-                
-                // If checking independent axes didn't trigger (e.g. diagonal corner case), bounce both
-                if (!isWallX && !isWallY) {
-                    velX[i] *= -0.8;
-                    velY[i] *= -0.8;
-                    nextX = posX[i];
-                    nextY = posY[i];
+
+                // If we somehow still ended up inside a wall (e.g. teleported by another system),
+                // snap back to previous safe position.
+                if (terrain.isWall(nextX, nextY)) {
+                    nextX = startX;
+                    nextY = startY;
+                    velX[i] *= 0.2;
+                    velY[i] *= 0.2;
                 }
             }
 
