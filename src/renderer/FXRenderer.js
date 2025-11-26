@@ -4,6 +4,7 @@ import { RingSystem } from './fx/RingSystem.js';
 import { HitEffect } from './fx/effects/HitEffect.js';
 import { ShockwaveEffect } from './fx/effects/ShockwaveEffect.js';
 import { HealAreaEffect } from './fx/effects/HealAreaEffect.js';
+import { ContractingRingEffect } from './fx/effects/ContractingRingEffect.js';
 
 export class FXRenderer {
     constructor() {
