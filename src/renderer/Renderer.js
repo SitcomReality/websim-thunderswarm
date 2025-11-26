@@ -3,6 +3,7 @@ import { GameConfig } from '../config/GameConfig.js';
 export class Renderer {
     constructor(containerId = 'game-container') {
         this.canvas = document.createElement('canvas');
+        this.canvas.className = 'game-canvas';
         this.ctx = this.canvas.getContext('2d', { alpha: false });
         document.body.appendChild(this.canvas);
         

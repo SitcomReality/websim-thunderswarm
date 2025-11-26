@@ -13,6 +13,9 @@ const stats = new Stats();
 stats.showPanel(0);
 document.body.appendChild(stats.dom);
 
+// Ensure body has no inline style usage and canvases rely on CSS
+// (global styles loaded via index.html)
+
 // Init Systems
 const input = new Input();
 console.log('[Main] Created Input');

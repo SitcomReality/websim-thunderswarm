@@ -1,0 +1,102 @@
+/* Global layout and canvas styles (moved from index.html and JS) */
+
+:root {
+    --bg-color: #111;
+    --ui-bg: rgba(0,0,0,0.5);
+    --ui-accent: #00ffcc;
+    --ui-foreground: #eee;
+}
+
+/* Page / body */
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--bg-color);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Primary game canvas (renderer) */
+.game-canvas {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+}
+
+/* FX canvas overlay */
+.fx-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 5;
+}
+
+/* UI layer centered control bar */
+#ui-layer {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 10px;
+    z-index: 10;
+    background: var(--ui-bg);
+    padding: 10px;
+    border-radius: 8px;
+    backdrop-filter: blur(4px);
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 90vw;
+}
+
+/* Lightweight buttons */
+.ui-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--ui-foreground);
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.18s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+    min-height: 40px;
+    min-width: 56px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ui-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: var(--ui-accent);
+}
+
+.ui-btn.active {
+    background: var(--ui-accent);
+    color: #111;
+    border-color: var(--ui-accent);
+}
+
+/* Small stats banner */
+.ui-stats {
+    position: absolute;
+    top: -30px;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 12px;
+    pointer-events: none;
+}
