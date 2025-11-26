@@ -1,11 +1,11 @@
 export class HitEffect {
     static config = {
-        lifeMin: 0.4,
-        lifeMax: 0.9,
+        lifeMin: 1,
+        lifeMax: 2,
         speedMin: 260,
         speedMax: 520,
         sizeMin: 1.5,
-        sizeMax: 2.5,
+        sizeMax: 3.5,
         color: 0x88ccff // electric impact flash matching Stormpunk palette
     };
 
