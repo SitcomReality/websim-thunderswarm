@@ -1,6 +1,7 @@
 import { GameConfig } from '../config/GameConfig.js';
 import { UpgradeManager } from '../managers/UpgradeManager.js';
 import { UpgradeUI } from './UpgradeUI.js';
+import { GameOverUI } from './GameOverUI.js';
 
 export class GameUI {
     constructor(simulation, gameLoop) {
@@ -10,6 +11,8 @@ export class GameUI {
         this.upgradeManager = new UpgradeManager(simulation);
         this.upgradeUI = null;
         this.lastWaveNumber = -1; // Track which wave we showed upgrades for
+        this.gameOverUI = null;
+        this.gameOverTriggered = false;
         
         this.createUI();
     }
@@ -24,6 +27,9 @@ export class GameUI {
         }, () => {
             this.prepareNextWave();
         });
+
+        // Game over UI (lazy show)
+        this.gameOverUI = new GameOverUI(document.body);
 
         // Button Configs
         const commands = [
@@ -100,6 +106,17 @@ export class GameUI {
         // Handled by worker's WaveManager.startWave()
     }
 
+    handleGameOver() {
+        if (this.gameOverTriggered) return;
+        this.gameOverTriggered = true;
+
+        // Pause simulation updates and show game over overlay
+        this.gameLoop.pause();
+        if (this.gameOverUI) {
+            this.gameOverUI.show();
+        }
+    }
+
     update() {
         if (this.statsDiv && this.simulation.pool) {
             const waveState = this.simulation.getWaveState();
@@ -123,6 +140,11 @@ export class GameUI {
             if (waveState.waveNumber > this.lastWaveNumber && !waveState.waveActive && waveState.waveNumber > 0) {
                 this.lastWaveNumber = waveState.waveNumber;
                 this.triggerUpgrade();
+            }
+
+            // Trigger game over when the player swarm is completely gone (after gameplay has begun)
+            if (!this.gameOverTriggered && waveState.waveNumber > 0 && livePlayers === 0) {
+                this.handleGameOver();
             }
         }
     }
