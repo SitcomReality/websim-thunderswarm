@@ -15,9 +15,9 @@ export class Input {
         targetElement.addEventListener('mouseup', e => this.onUp(e));
 
         // Touch
-        targetElement.addEventListener('touchstart', e => this.onTouch(e), { passive: false });
-        targetElement.addEventListener('touchmove', e => this.onTouch(e), { passive: false });
-        targetElement.addEventListener('touchend', () => this.onUp());
+        targetElement.addEventListener('touchstart', e => this.onTouchStart(e), { passive: false });
+        targetElement.addEventListener('touchmove', e => this.onTouchMove(e), { passive: false });
+        targetElement.addEventListener('touchend', () => this.onTouchEnd());
     }
 
     onMove(e) {
@@ -25,11 +25,13 @@ export class Input {
         this.y = e.clientY;
     }
 
+    // LEFT button toggles isDown; RIGHT button retains press semantics for isRightDown
     onDown(e) {
         if (e.button === 2) {
             this.isRightDown = true;
         } else {
-            this.isDown = true;
+            // Toggle suction on left click
+            this.isDown = !this.isDown;
         }
         this.onMove(e);
     }
@@ -38,16 +40,32 @@ export class Input {
         if (e && e.button === 2) {
             this.isRightDown = false;
         } else {
-            this.isDown = false;
+            // Do not clear isDown on mouseup because left click is a toggle
+            // Keep for compatibility if some callers expect onUp to clear (none do)
         }
     }
 
-    onTouch(e) {
+    // Touch handling: treat a touchstart as a toggle (like a left click).
+    // touchmove updates position while touch is active.
+    onTouchStart(e) {
         e.preventDefault(); // Prevent scrolling
         if (e.touches.length > 0) {
             this.x = e.touches[0].clientX;
             this.y = e.touches[0].clientY;
-            this.isDown = true;
+            // Toggle suction on new touch
+            this.isDown = !this.isDown;
         }
+    }
+
+    onTouchMove(e) {
+        e.preventDefault();
+        if (e.touches.length > 0) {
+            this.x = e.touches[0].clientX;
+            this.y = e.touches[0].clientY;
+        }
+    }
+
+    onTouchEnd() {
+        // Do not clear isDown on touchend because touch toggles the ability
     }
 }
