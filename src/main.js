@@ -25,9 +25,11 @@ simulation.setInput(input);
 const renderer = new Renderer();
 console.log('[Main] Created Renderer');
 
-// pass input into FXRenderer so it can spawn cursor effects directly
-const fxRenderer = new FXRenderer(input);
+const fxRenderer = new FXRenderer();
 console.log('[Main] Created FXRenderer');
+
+// Pass input reference to FXRenderer so it can check LMB state
+fxRenderer.input = input;
 
 // Main Update Loop
 const update = (dt) => {

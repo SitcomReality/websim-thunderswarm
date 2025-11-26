@@ -6,10 +6,7 @@ import { ShockwaveEffect } from './fx/effects/ShockwaveEffect.js';
 import { HealAreaEffect } from './fx/effects/HealAreaEffect.js';
 
 export class FXRenderer {
-    // accept input so FX can react to cursor state
-    constructor(input = null) {
-        this.input = input;
-
+    constructor() {
         this.canvas = document.createElement('canvas');
         this.ctx = this.canvas.getContext('2d', { alpha: true });
         this.canvas.style.position = 'absolute';
@@ -31,10 +28,7 @@ export class FXRenderer {
         // Initialize effect systems
         this.particles = new ParticleSystem(2000);
         this.rings = new RingSystem(50);
-
-        // Cursor contracting effect timer (spawn every 0.5s while mouse down)
-        this.cursorEffectInterval = 0.5; // seconds
-        this.cursorEffectAccumulator = 0;
+        this.lastContractingRingTime = 0;
     }
 
     resize() {
@@ -45,32 +39,15 @@ export class FXRenderer {
     }
 
     update(dt) {
-        // Cursor contracting spawn logic
-        if (this.input && this.input.isDown) {
-            this.cursorEffectAccumulator += dt;
-            while (this.cursorEffectAccumulator >= this.cursorEffectInterval) {
-                this.spawnCursorContract(this.input.x, this.input.y);
-                this.cursorEffectAccumulator -= this.cursorEffectInterval;
-            }
-        } else {
-            // reset accumulator when not holding to make spawn predictable on re-press
-            this.cursorEffectAccumulator = 0;
-        }
-
         this.particles.update(dt);
         this.rings.update(dt);
-    }
-
-    // Spawn a subtle contracting circle effect using particle mode 1 (shrink + fade-in)
-    spawnCursorContract(x, y) {
-        // Large initial outline size (we render as a thin filled square to mimic circle outline)
-        const initialSize = Math.max(60, Math.min(400, Math.max(window.innerWidth, window.innerHeight) * 0.15));
-        // Duration short so it quickly fades in and shrinks
-        const life = 0.45; // seconds
-        // color as pale cyan
-        const color = 0x00ffcc;
-        // Add one particle in special mode (no velocity)
-        this.particles.add(x, y, 0, 0, life, color, initialSize, 1);
+        
+        // Contracting ring every 500ms while LMB is held
+        const now = performance.now() / 1000;
+        if (this.input && this.input.isDown && (now - this.lastContractingRingTime >= 0.5)) {
+            ContractingRingEffect.spawn(this.rings, this.input.x, this.input.y);
+            this.lastContractingRingTime = now;
+        }
     }
 
     render() {

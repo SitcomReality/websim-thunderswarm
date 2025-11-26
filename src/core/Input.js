@@ -4,6 +4,7 @@ export class Input {
         this.y = 0;
         this.isDown = false;
         this.isRightDown = false;
+        this.lastContractingRingTime = 0;
 
         // Prevent context menu on right click
         targetElement.addEventListener('contextmenu', e => e.preventDefault());
