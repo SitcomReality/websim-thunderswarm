@@ -141,7 +141,50 @@ export class Terrain {
 
         if (gx < 0 || gx >= this.cols || gy < 0 || gy >= this.rows) return true;
 
-        return this.grid[gy * this.cols + gx] === 1;
+        const idx = gy * this.cols + gx;
+        if (this.grid[idx] === 1) return true;
+
+        // Corner / edge inflation: treat walls as slightly thicker so agents
+        // can’t squeeze through diagonal gaps at corners.
+        //
+        // We don't actually change the grid; we only expand collision checks
+        // by one agent radius around neighboring wall cells.
+        const cols = this.cols;
+        const rows = this.rows;
+        const grid = this.grid;
+        const cellSize = this.cellSize;
+
+        const inflate = GameConfig.AGENT_RADIUS;
+        const inflateSq = inflate * inflate;
+
+        // Check 8 neighboring cells for walls and see if we're within an
+        // inflated radius of their centers.
+        for (let oy = -1; oy <= 1; oy++) {
+            for (let ox = -1; ox <= 1; ox++) {
+                if (ox === 0 && oy === 0) continue;
+
+                const nx = gx + ox;
+                const ny = gy + oy;
+
+                if (nx < 0 || nx >= cols || ny < 0 || ny >= rows) continue;
+
+                const nIdx = ny * cols + nx;
+                if (grid[nIdx] !== 1) continue;
+
+                const centerX = nx * cellSize + cellSize * 0.5;
+                const centerY = ny * cellSize + cellSize * 0.5;
+
+                const dx = x - centerX;
+                const dy = y - centerY;
+                const distSq = dx * dx + dy * dy;
+
+                if (distSq < inflateSq) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     // Helper to find valid spawn points within a radius
