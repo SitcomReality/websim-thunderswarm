@@ -7,17 +7,17 @@ export const GameConfig = {
     FRICTION: 0.98, // Air resistance/damping
 
     // Rendering
-    BG_COLOR: '#111111',
-    AGENT_COLOR: '#00ffcc',
-    AGENT_COLOR_MED: '#ccff00', // Health 33-66%
-    AGENT_COLOR_LOW: '#ffaa00', // Health < 33%
-    AGENT_COLOR_FAST: '#ffaa00', // Color for high velocity agents
+    BG_COLOR: '#050607',           // deeper stormy charcoal
+    AGENT_COLOR: '#88ccff',        // default electric blue (legacy fallback)
+    AGENT_COLOR_MED: '#ccff00',
+    AGENT_COLOR_LOW: '#ffaa00',
+    AGENT_COLOR_FAST: '#ffaa00',
     AGENT_RADIUS: 2,
     
     // Factions
     FACTION_PLAYER: 0,
     FACTION_ENEMY: 1,
-    ENEMY_COLOR: '#ff4444',
+    ENEMY_COLOR: '#ff4444',        // saturated hostile red (kept, used as enemy base)
     
     // Agent Types
     AGENT_TYPE_SOLDIER: 0,
@@ -34,12 +34,12 @@ export const GameConfig = {
     
     // Type Stats (multipliers applied to base stats)
     AGENT_TYPE_STATS: {
-        0: { healthMult: 1.0, speedMult: 1.0, damageMult: 1.0, radiusMult: 1.0, color: '#00ffcc' },      // Soldier
-        1: { healthMult: 0.5, speedMult: 1.8, damageMult: 0.6, radiusMult: 0.7, color: '#00ff88' },      // Scout
-        2: { healthMult: 2.0, speedMult: 0.6, damageMult: 1.5, radiusMult: 1.3, color: '#0088ff' },      // Tank
-        3: { healthMult: 0.8, speedMult: 1.2, damageMult: 3.0, radiusMult: 0.9, color: '#ff8800' } ,     // Bomber
-        4: { healthMult: 2.5, speedMult: 0.5, damageMult: 1.0, radiusMult: 1.5, color: '#cc00ff' },      // Caster (Shockwave)
-        5: { healthMult: 1.5, speedMult: 0.9, damageMult: 0.4, radiusMult: 1.2, color: '#00ffaa' }       // Healer (Healing Aura)
+        0: { healthMult: 1.0, speedMult: 1.0, damageMult: 1.0, radiusMult: 1.0, color: '#88ccff' }, // Soldier: steady electric blue
+        1: { healthMult: 0.5, speedMult: 1.8, damageMult: 0.6, radiusMult: 0.7, color: '#e6f7ff' }, // Scout: hot white-blue
+        2: { healthMult: 2.0, speedMult: 0.6, damageMult: 1.5, radiusMult: 1.3, color: '#3344aa' }, // Tank: deep indigo-blue
+        3: { healthMult: 0.8, speedMult: 1.2, damageMult: 3.0, radiusMult: 0.9, color: '#ffaa55' }, // Bomber: searing orange impact
+        4: { healthMult: 2.5, speedMult: 0.5, damageMult: 1.0, radiusMult: 1.5, color: '#cc88ff' }, // Caster: violet kinetic charge
+        5: { healthMult: 1.5, speedMult: 0.9, damageMult: 0.4, radiusMult: 1.2, color: '#66ffcc' }  // Healer: soft mint/teal
     },
     
     // Spatial Grid
@@ -47,7 +47,7 @@ export const GameConfig = {
     
     // Terrain
     TERRAIN_CELL_SIZE: 24,
-    TERRAIN_WALL_COLOR: '#222222',
+    TERRAIN_WALL_COLOR: '#333333', // matte slate grey walls
     TERRAIN_WALL_BORDER: '#000000',
 
     // World

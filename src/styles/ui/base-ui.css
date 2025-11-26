@@ -1,10 +1,12 @@
 /* Global layout and canvas styles (moved from index.html and JS) */
 
 :root {
-    --bg-color: #111;
-    --ui-bg: rgba(0,0,0,0.5);
-    --ui-accent: #00ffcc;
-    --ui-foreground: #eee;
+    --bg-color: #050607;
+    --ui-bg: rgba(3, 6, 10, 0.72);
+    --ui-accent: #88ccff;
+    --ui-accent-soft: #00ffcc;
+    --ui-foreground: #e6e6e6;
+    --ui-foreground-muted: #999999;
 }
 
 /* Page / body */
@@ -51,8 +53,12 @@ html, body {
     z-index: 10;
     background: var(--ui-bg);
     padding: 10px;
-    border-radius: 8px;
-    backdrop-filter: blur(4px);
+    border-radius: 10px;
+    border: 1px solid rgba(136, 204, 255, 0.28);
+    box-shadow:
+        0 12px 30px rgba(0, 0, 0, 0.75),
+        0 0 24px rgba(0, 255, 204, 0.22);
+    backdrop-filter: blur(10px);
     flex-wrap: wrap;
     justify-content: center;
     max-width: 90vw;
@@ -60,11 +66,11 @@ html, body {
 
 /* Lightweight buttons */
 .ui-btn {
-    background: rgba(255, 255, 255, 0.08);
+    background: radial-gradient(circle at top, rgba(12, 16, 22, 0.9), rgba(5, 8, 12, 0.95));
     border: 1px solid rgba(255, 255, 255, 0.12);
     color: var(--ui-foreground);
     padding: 8px 16px;
-    border-radius: 4px;
+    border-radius: 999px;
     cursor: pointer;
     font-size: 14px;
     transition: all 0.18s ease;
@@ -79,14 +85,18 @@ html, body {
 }
 
 .ui-btn:hover {
-    background: rgba(255, 255, 255, 0.16);
-    border-color: var(--ui-accent);
+    background: radial-gradient(circle at top, rgba(0, 24, 36, 0.95), rgba(0, 10, 16, 0.98));
+    border-color: var(--ui-accent-soft);
+    box-shadow:
+        0 0 18px rgba(0, 255, 204, 0.5),
+        0 0 32px rgba(136, 204, 255, 0.35);
 }
 
 .ui-btn.active {
     background: var(--ui-accent);
-    color: #111;
+    color: #050607;
     border-color: var(--ui-accent);
+    box-shadow: 0 0 18px rgba(136, 204, 255, 0.7);
 }
 
 /* Small stats banner */
@@ -96,7 +106,7 @@ html, body {
     left: 0;
     width: 100%;
     text-align: center;
-    color: rgba(255, 255, 255, 0.55);
+    color: var(--ui-foreground-muted);
     font-size: 12px;
     pointer-events: none;
 }

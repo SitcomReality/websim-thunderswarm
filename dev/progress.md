@@ -45,10 +45,18 @@ Goal: Establish a modular, high-performance architecture for the swarm engine.
 - **Added a global regeneration mutation: a new upgrade unlocks passive health regen for all player units each frame, scaling with type health.**
 
 ### Next Steps
-1. Add more upgrade synergies and exotic agent abilities (pierce, stealth; regeneration baseline mutation implemented).
-2. Implement ability visualization (visual effects on ability trigger).
-3. Polish UI to show swarm composition and type stats breakdown.
-4. Add environmental hazards and interactive obstacles.
-5. Expand reinforcement options (different mixes/counts per wave depth) and potentially bias mutation vs reinforcement card rarity based on current swarm composition.
-6. Consider surfacing chosen reinforcements in UI (e.g. temporary toast or stat panel) so you can better track how your swarm composition is evolving.
+1. Begin Visual Overhaul (Stormpunk / Luminous Monochrome)
+   - Replace legacy neon/arcade color choices with the new electric-blue / rust-red palette.
+   - Update global UI variables and base layout styles to match the new atmospheric dark theme.
+   - Refresh terrain rendering to feel like a storm-battered, circuit-like battlefield instead of generic caves.
+   - Introduce luminous accents and subtle glows for player units, enemies, and FX rings/impacts.
+   - Harmonize upgrade and splash screen UI with the new palette (cards, overlays, buttons, typography).
+   - Iterate on contrast/readability tweaks based on in-game screenshots and playtest feedback.
+
+2. Add more upgrade synergies and exotic agent abilities (pierce, stealth; regeneration baseline mutation implemented).
+3. Implement ability visualization (visual effects on ability trigger).
+4. Polish UI to show swarm composition and type stats breakdown.
+5. Add environmental hazards and interactive obstacles.
+6. Expand reinforcement options (different mixes/counts per wave depth) and potentially bias mutation vs reinforcement card rarity based on current swarm composition.
+7. Consider surfacing chosen reinforcements in UI (e.g. temporary toast or stat panel) so you can better track how your swarm composition is evolving.
 

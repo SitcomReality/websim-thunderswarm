@@ -1,12 +1,12 @@
 export class HitEffect {
     static config = {
-        lifeMin: 1,
-        lifeMax: 2,
-        speedMin: 200,
-        speedMax: 400,
-        sizeMin: 2,
-        sizeMax: 3,
-        color: 0x000ff0
+        lifeMin: 0.4,
+        lifeMax: 0.9,
+        speedMin: 260,
+        speedMax: 520,
+        sizeMin: 1.5,
+        sizeMax: 2.5,
+        color: 0x88ccff // electric impact flash matching Stormpunk palette
     };
 
     static spawn(particleSystem, x, y) {
