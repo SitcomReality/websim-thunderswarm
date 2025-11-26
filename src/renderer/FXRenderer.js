@@ -43,9 +43,11 @@ export class FXRenderer {
         this.particles.update(dt);
         this.rings.update(dt);
         
-        // Contracting ring every 500ms while LMB is held
+        // Contracting ring every interval while LMB is held
         const now = performance.now() / 1000;
-        if (this.input && this.input.isDown && (now - this.lastContractingRingTime >= 0.5)) {
+        // Use new interval from effect config (default 1.0s)
+        const interval = 1.0;
+        if (this.input && this.input.isDown && (now - this.lastContractingRingTime >= interval)) {
             ContractingRingEffect.spawn(this.rings, this.input.x, this.input.y);
             this.lastContractingRingTime = now;
         }

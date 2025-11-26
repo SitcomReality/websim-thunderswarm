@@ -9,12 +9,16 @@ export class RingSystem {
         this.life = new Float32Array(maxRings);
         this.color = new Uint32Array(maxRings);
         this.width = new Float32Array(maxRings);
-        // Per-ring fade-in speed (0 = no fade-in, positive = seconds^-1 to reach full alpha)
+        // Per-ring fade-in speed (0 = no fade-in, positive = seconds^-1 to reach target alpha)
         this.fadeInSpeed = new Float32Array(maxRings);
+
+        // New: per-ring fade-in target alpha (0..1). Defaults to 1.0 for backward compatibility.
+        this.fadeInTarget = new Float32Array(maxRings);
+        for (let i = 0; i < maxRings; i++) this.fadeInTarget[i] = 1.0;
     }
 
-    // New signature: add(x, y, startRadius, targetRadius, color, width, initialLife = 1, fadeInSpeed = 0)
-    add(x, y, startRadius, targetRadius, color, width, initialLife = 1.0, fadeInSpeed = 0.0) {
+    // New signature: add(x, y, startRadius, targetRadius, color, width, initialLife = 1, fadeInSpeed = 0, fadeInTarget = 1.0)
+    add(x, y, startRadius, targetRadius, color, width, initialLife = 1.0, fadeInSpeed = 0.0, fadeInTarget = 1.0) {
         if (this.count >= this.maxRings) return;
         const i = this.count++;
         this.x[i] = x;
@@ -25,6 +29,7 @@ export class RingSystem {
         this.color[i] = color;
         this.width[i] = width;
         this.fadeInSpeed[i] = fadeInSpeed;
+        this.fadeInTarget[i] = fadeInTarget;
     }
 
     update(dt, expansionCoeff = 8.0, fadeSpeed = 2.5) {
@@ -34,10 +39,12 @@ export class RingSystem {
             this.radius[i] += expansionSpeed * dt;
 
             // Handle fade-in if configured, otherwise fade-out
-            if (this.fadeInSpeed[i] > 0 && this.life[i] < 1.0) {
+            // Use per-ring target alpha so effects can fade in to less than full opacity
+            if (this.fadeInSpeed[i] > 0 && this.life[i] < this.fadeInTarget[i]) {
                 this.life[i] += this.fadeInSpeed[i] * dt;
-                if (this.life[i] > 1.0) this.life[i] = 1.0;
+                if (this.life[i] > this.fadeInTarget[i]) this.life[i] = this.fadeInTarget[i];
             } else {
+                // Once we've reached (or no fade-in), fade out normally
                 this.life[i] -= dt * fadeSpeed;
             }
 
@@ -54,6 +61,7 @@ export class RingSystem {
                     this.color[i] = this.color[last];
                     this.width[i] = this.width[last];
                     this.fadeInSpeed[i] = this.fadeInSpeed[last];
+                    this.fadeInTarget[i] = this.fadeInTarget[last];
                     i--;
                 }
             }
