@@ -72,14 +72,32 @@ export class WaveManager {
             respawnCount = targetPlayerCount;
         }
 
+        // Define spawn zone parameters
+        const spawnCenterX = this.simulation.width * 0.15;
+        const spawnCenterY = this.simulation.height * 0.5;
+        const spawnRadius = 250;
+        const terrain = this.simulation.terrain;
+
+        // Reposition existing player units to the spawn area if they survived the last wave
+        if (forceReset && playerCount > 0) {
+            for (let i = 0; i < pool.count; i++) {
+                if (pool.faction[i] === GameConfig.FACTION_PLAYER) {
+                    const pos = terrain.getRandomOpenPoint(spawnCenterX, spawnCenterY, spawnRadius);
+                    pool.posX[i] = pos.x;
+                    pool.posY[i] = pos.y;
+                    pool.velX[i] = 0;
+                    pool.velY[i] = 0;
+                    pool.accX[i] = 0;
+                    pool.accY[i] = 0;
+                }
+            }
+        }
+
         if (respawnCount > 0) {
             // Spawn on LEFT side (15% width)
-            const spawnCenterX = this.simulation.width * 0.15;
-            const spawnCenterY = this.simulation.height * 0.5;
-            const spawnRadius = 250;
-
+            
             for (let i = 0; i < respawnCount; i++) {
-                const pos = this.simulation.terrain.getRandomOpenPoint(spawnCenterX, spawnCenterY, spawnRadius);
+                const pos = terrain.getRandomOpenPoint(spawnCenterX, spawnCenterY, spawnRadius);
                 pool.add(pos.x, pos.y, GameConfig.FACTION_PLAYER, GameConfig.AGENT_TYPE_SOLDIER);
             }
         }
