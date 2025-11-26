@@ -40,11 +40,14 @@ Goal: Establish a modular, high-performance architecture for the swarm engine.
 - **Implemented Area-of-Effect Abilities: Shockwave (damage nearby enemies) and Healing Aura (restore allies).**
 - **Added ability-granting upgrades: Explosive Protocol and Regenerative Symbiosis unlock tactical abilities.**
 - **Improved Density Control: Implemented Density Gradient Flow to eliminate grid alignment artifacts. Agents now flow organically from high-density cells to low-density neighbors, removing the "square cluster" effect.**
+- **Reworked upgrade rewards into two categories: "mutation" (swarm-wide rules/stat changes) and "reinforcement" (adds concrete counts of new units by type).**
+- **Updated wave reward UI flow: after each wave you now pick one mutation and then one reinforcement card, which spawns new agents into the player spawn area instead of converting existing units.**
 
 ### Next Steps
 1. Add more upgrade synergies and exotic agent abilities (pierce, stealth, regeneration).
 2. Implement ability visualization (visual effects on ability trigger).
 3. Polish UI to show swarm composition and type stats breakdown.
 4. Add environmental hazards and interactive obstacles.
-
+5. Expand reinforcement options (different mixes/counts per wave depth) and potentially bias mutation vs reinforcement card rarity based on current swarm composition.
+6. Consider surfacing chosen reinforcements in UI (e.g. temporary toast or stat panel) so you can better track how your swarm composition is evolving.
 

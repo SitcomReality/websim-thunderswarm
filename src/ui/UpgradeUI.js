@@ -5,6 +5,7 @@ export class UpgradeUI {
         this.onComplete = onComplete; // Callback to resume game
         this.onInterstitial = onInterstitial; // Callback to reset map/players
         this.overlay = null;
+        this.phase = 'mutation'; // 'mutation' -> 'reinforcement'
         
         this.injectStyles();
     }
@@ -159,6 +160,7 @@ export class UpgradeUI {
     }
 
     show() {
+        this.phase = 'mutation';
         this.showCelebration();
     }
 
@@ -173,7 +175,7 @@ export class UpgradeUI {
         this.overlay.appendChild(message);
         this.container.appendChild(this.overlay);
         
-        // After delay, transition to upgrade cards
+        // After delay, transition to mutation upgrades
         setTimeout(() => {
             this.transitionToUpgrades();
         }, 1500);
@@ -193,14 +195,16 @@ export class UpgradeUI {
     }
 
     showUpgrades() {
-        const upgrades = this.upgradeManager.getRandomUpgrades(3);
+        const isMutationPhase = this.phase === 'mutation';
+        const category = isMutationPhase ? 'mutation' : 'reinforcement';
+        const upgrades = this.upgradeManager.getRandomUpgrades(3, category);
         
         this.overlay = document.createElement('div');
         this.overlay.className = 'upgrade-overlay';
         
         const title = document.createElement('div');
         title.className = 'upgrade-title';
-        title.textContent = 'Mutation Imminent';
+        title.textContent = isMutationPhase ? 'Mutation Imminent' : 'Reinforcements Ready';
         this.overlay.appendChild(title);
 
         const cardsContainer = document.createElement('div');
@@ -231,8 +235,26 @@ export class UpgradeUI {
     selectUpgrade(upgrade) {
         this.upgradeManager.applyUpgrade(upgrade);
 
-        // Trigger map/player reset immediately so terrain changes start right away,
-        // rather than waiting for the interstitial overlay to be displayed.
+        if (this.phase === 'mutation') {
+            // After mutation selection, go to reinforcement selection
+            if (this.overlay) {
+                this.overlay.style.animation = 'fadeOut 0.3s ease forwards';
+                setTimeout(() => {
+                    if (this.overlay) {
+                        this.overlay.remove();
+                        this.overlay = null;
+                    }
+                    this.phase = 'reinforcement';
+                    this.showUpgrades();
+                }, 300);
+            } else {
+                this.phase = 'reinforcement';
+                this.showUpgrades();
+            }
+            return;
+        }
+
+        // Reinforcement selection completes the reward; now trigger interstitial flow
         if (this.onInterstitial) {
             this.onInterstitial();
         }
@@ -241,7 +263,9 @@ export class UpgradeUI {
     }
 
     showInterstitial() {
-        if (!this.overlay) return;
+        if (!this.overlay) {
+            this.overlay = document.createElement('div');
+        }
         
         this.overlay.style.animation = 'fadeOut 0.3s ease forwards';
         
@@ -259,9 +283,6 @@ export class UpgradeUI {
             
             this.overlay.appendChild(message);
             this.container.appendChild(this.overlay);
-            
-            // Call the interstitial callback to reset map and players
-            // (moved to selectUpgrade so it is not called here anymore)
             
             // After 2 seconds, fade out and resume
             setTimeout(() => {

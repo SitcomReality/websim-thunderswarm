@@ -5,9 +5,15 @@ export class UpgradeManager {
         this.simulationBridge = simulationBridge;
     }
 
-    getRandomUpgrades(count = 3) {
+    getRandomUpgrades(count = 3, category = null) {
+        // Filter by category if provided
+        let pool = Upgrades;
+        if (category) {
+            pool = Upgrades.filter(u => u.category === category);
+        }
+
         // Simple random selection
-        const shuffled = [...Upgrades].sort(() => 0.5 - Math.random());
+        const shuffled = [...pool].sort(() => 0.5 - Math.random());
         return shuffled.slice(0, count);
     }
 

@@ -3,6 +3,7 @@ import { GameConfig } from '../config/GameConfig.js';
 export const Upgrades = [
     {
         id: 'speed_1',
+        category: 'mutation',
         name: 'Synaptic Overdrive',
         description: 'Increase Max Speed by 25%.',
         flavor: 'The swarm moves as one thought.',
@@ -13,6 +14,7 @@ export const Upgrades = [
     },
     {
         id: 'health_1',
+        category: 'mutation',
         name: 'Chitin Plating',
         description: 'Increase Max Health by 50%, but reduce Speed by 10%.',
         flavor: 'Heavier, but harder to kill.',
@@ -35,6 +37,7 @@ export const Upgrades = [
     },
     {
         id: 'force_1',
+        category: 'mutation',
         name: 'Aggressive Instincts',
         description: 'Double the separation force.',
         flavor: 'Personal space is mandatory.',
@@ -50,6 +53,7 @@ export const Upgrades = [
     },
     {
         id: 'cohesion_1',
+        category: 'mutation',
         name: 'Hive Mind',
         description: 'Significantly increase Cohesion.',
         flavor: 'We are many, we are one.',
@@ -65,6 +69,7 @@ export const Upgrades = [
     },
     {
         id: 'perception_1',
+        category: 'mutation',
         name: 'Compound Eyes',
         description: 'Increase Perception Radius by 50%.',
         flavor: 'Nothing escapes our notice.',
@@ -76,6 +81,7 @@ export const Upgrades = [
     },
     {
         id: 'damage_1',
+        category: 'mutation',
         name: 'Serrated Edges',
         description: 'Increase collision damage by 100%.',
         flavor: 'Touch is death.',
@@ -86,93 +92,116 @@ export const Upgrades = [
     },
     {
         id: 'scout_mutation',
-        name: 'Scout Strain',
-        description: 'Convert 30% of swarm to Scouts: fast, fragile, and perceptive.',
+        category: 'reinforcement',
+        name: 'Scout Reinforcement',
+        description: 'Add 100 Scouts to your swarm.',
         flavor: 'Speed over armor.',
         rarity: 'uncommon',
         apply: (simulation) => {
             const pool = simulation.pool;
-            const count = pool.count;
-            const faction = pool.faction;
-            const type = pool.type;
-            
-            let converted = 0;
-            const targetPercent = 0.3;
-            const targetCount = Math.floor(count * targetPercent);
-            
-            for (let i = 0; i < count && converted < targetCount; i++) {
-                if (faction[i] === GameConfig.FACTION_PLAYER && type[i] !== GameConfig.AGENT_TYPE_SCOUT) {
-                    const oldType = type[i];
-                    const oldStat = GameConfig.AGENT_TYPE_STATS[oldType];
-                    const newStat = GameConfig.AGENT_TYPE_STATS[GameConfig.AGENT_TYPE_SCOUT];
-                    
-                    type[i] = GameConfig.AGENT_TYPE_SCOUT;
-                    pool.health[i] = pool.health[i] * (newStat.healthMult / oldStat.healthMult);
-                    converted++;
-                }
+            const terrain = simulation.terrain;
+            const spawnCenterX = simulation.width * 0.15;
+            const spawnCenterY = simulation.height * 0.5;
+            const spawnRadius = 250;
+            const toAdd = 100;
+
+            for (let i = 0; i < toAdd; i++) {
+                const pos = terrain.getRandomOpenPoint(spawnCenterX, spawnCenterY, spawnRadius);
+                pool.add(pos.x, pos.y, GameConfig.FACTION_PLAYER, GameConfig.AGENT_TYPE_SCOUT);
             }
         }
     },
     {
         id: 'tank_mutation',
-        name: 'Tank Evolution',
-        description: 'Convert 20% of swarm to Tanks: slow, tanky, and devastating.',
+        category: 'reinforcement',
+        name: 'Tank Reinforcement',
+        description: 'Add 100 Tanks to your swarm.',
         flavor: 'Become the shield.',
         rarity: 'uncommon',
         apply: (simulation) => {
             const pool = simulation.pool;
-            const count = pool.count;
-            const faction = pool.faction;
-            const type = pool.type;
-            
-            let converted = 0;
-            const targetPercent = 0.2;
-            const targetCount = Math.floor(count * targetPercent);
-            
-            for (let i = 0; i < count && converted < targetCount; i++) {
-                if (faction[i] === GameConfig.FACTION_PLAYER && type[i] !== GameConfig.AGENT_TYPE_TANK) {
-                    const oldType = type[i];
-                    const oldStat = GameConfig.AGENT_TYPE_STATS[oldType];
-                    const newStat = GameConfig.AGENT_TYPE_STATS[GameConfig.AGENT_TYPE_TANK];
-                    
-                    type[i] = GameConfig.AGENT_TYPE_TANK;
-                    pool.health[i] = pool.health[i] * (newStat.healthMult / oldStat.healthMult);
-                    converted++;
-                }
+            const terrain = simulation.terrain;
+            const spawnCenterX = simulation.width * 0.15;
+            const spawnCenterY = simulation.height * 0.5;
+            const spawnRadius = 250;
+            const toAdd = 100;
+
+            for (let i = 0; i < toAdd; i++) {
+                const pos = terrain.getRandomOpenPoint(spawnCenterX, spawnCenterY, spawnRadius);
+                pool.add(pos.x, pos.y, GameConfig.FACTION_PLAYER, GameConfig.AGENT_TYPE_TANK);
             }
         }
     },
     {
         id: 'bomber_mutation',
-        name: 'Explosive Genesis',
-        description: 'Convert 15% of swarm to Bombers: volatile and deadly.',
+        category: 'reinforcement',
+        name: 'Bomber Reinforcement',
+        description: 'Add 50 Bombers to your swarm.',
         flavor: 'When they touch, things die.',
         rarity: 'rare',
         apply: (simulation) => {
             const pool = simulation.pool;
-            const count = pool.count;
-            const faction = pool.faction;
-            const type = pool.type;
-            
-            let converted = 0;
-            const targetPercent = 0.15;
-            const targetCount = Math.floor(count * targetPercent);
-            
-            for (let i = 0; i < count && converted < targetCount; i++) {
-                if (faction[i] === GameConfig.FACTION_PLAYER && type[i] !== GameConfig.AGENT_TYPE_BOMBER) {
-                    const oldType = type[i];
-                    const oldStat = GameConfig.AGENT_TYPE_STATS[oldType];
-                    const newStat = GameConfig.AGENT_TYPE_STATS[GameConfig.AGENT_TYPE_BOMBER];
-                    
-                    type[i] = GameConfig.AGENT_TYPE_BOMBER;
-                    pool.health[i] = pool.health[i] * (newStat.healthMult / oldStat.healthMult);
-                    converted++;
-                }
+            const terrain = simulation.terrain;
+            const spawnCenterX = simulation.width * 0.15;
+            const spawnCenterY = simulation.height * 0.5;
+            const spawnRadius = 250;
+            const toAdd = 50;
+
+            for (let i = 0; i < toAdd; i++) {
+                const pos = terrain.getRandomOpenPoint(spawnCenterX, spawnCenterY, spawnRadius);
+                pool.add(pos.x, pos.y, GameConfig.FACTION_PLAYER, GameConfig.AGENT_TYPE_BOMBER);
             }
         }
     },
     {
+        id: 'reinforce_soldiers_200',
+        category: 'reinforcement',
+        name: 'Bulk Soldiers',
+        description: 'Add 200 standard Soldiers to your swarm.',
+        flavor: 'More bodies for the swarm.',
+        rarity: 'common',
+        apply: (simulation) => {
+            const pool = simulation.pool;
+            const terrain = simulation.terrain;
+            const spawnCenterX = simulation.width * 0.15;
+            const spawnCenterY = simulation.height * 0.5;
+            const spawnRadius = 250;
+            const toAdd = 200;
+
+            for (let i = 0; i < toAdd; i++) {
+                const pos = terrain.getRandomOpenPoint(spawnCenterX, spawnCenterY, spawnRadius);
+                pool.add(pos.x, pos.y, GameConfig.FACTION_PLAYER, GameConfig.AGENT_TYPE_SOLDIER);
+            }
+        }
+    },
+    {
+        id: 'reinforce_mixed_100',
+        category: 'reinforcement',
+        name: 'Mixed Detachment',
+        description: 'Add 50 Scouts and 50 Tanks to your swarm.',
+        flavor: 'Fast eyes, heavy fists.',
+        rarity: 'uncommon',
+        apply: (simulation) => {
+            const pool = simulation.pool;
+            const terrain = simulation.terrain;
+            const spawnCenterX = simulation.width * 0.15;
+            const spawnCenterY = simulation.height * 0.5;
+            const spawnRadius = 250;
+
+            const addType = (type, count) => {
+                for (let i = 0; i < count; i++) {
+                    const pos = terrain.getRandomOpenPoint(spawnCenterX, spawnCenterY, spawnRadius);
+                    pool.add(pos.x, pos.y, GameConfig.FACTION_PLAYER, type);
+                }
+            };
+
+            addType(GameConfig.AGENT_TYPE_SCOUT, 50);
+            addType(GameConfig.AGENT_TYPE_TANK, 50);
+        }
+    },
+    {
         id: 'scout_buff',
+        category: 'mutation',
         name: 'Scout Protocol',
         description: 'All Scouts gain +50% speed.',
         flavor: 'Expedited reconnaissance.',
@@ -185,6 +214,7 @@ export const Upgrades = [
     
     {
         id: 'shockwave_unlock',
+        category: 'mutation',
         name: 'Explosive Protocol',
         description: 'Grant 25% of swarm Shockwave: damages nearby enemies every 3s.',
         flavor: 'Every impact matters.',
@@ -210,6 +240,7 @@ export const Upgrades = [
     
     {
         id: 'healing_unlock',
+        category: 'mutation',
         name: 'Regenerative Symbiosis',
         description: 'Grant 20% of swarm Healing Aura: restores nearby allies every 3s.',
         flavor: 'Together, we endure.',
