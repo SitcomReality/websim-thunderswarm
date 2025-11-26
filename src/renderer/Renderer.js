@@ -108,7 +108,7 @@ export class Renderer {
                 
                 const playerColor = `rgb(${Math.floor(rgb.r * brightness)},${Math.floor(rgb.g * brightness)},${Math.floor(rgb.b * brightness)})`;
                 
-                // Enemies use a warm base color so they read immediately as hostile.
+                // Enemies use the rust red base color for immediate hostile visual readout
                 const enemyBaseRgb = this.hexToRgb(GameConfig.ENEMY_COLOR || '#ff4444');
                 const enemyColor = `rgb(${Math.floor(enemyBaseRgb.r * brightness)},${Math.floor(enemyBaseRgb.g * brightness)},${Math.floor(enemyBaseRgb.b * brightness)})`;
                 
@@ -147,8 +147,11 @@ export class Renderer {
         if (this.terrainValid) {
             ctx.drawImage(this.terrainCanvas, 0, 0);
         } else {
-            // Fallback
-            ctx.fillStyle = GameConfig.BG_COLOR;
+            // Fallback with stormpunk gradient
+            const gradient = ctx.createRadialGradient(width / 2, height / 2, 0, width / 2, height / 2, Math.hypot(width, height) / 2);
+            gradient.addColorStop(0, '#0a0e1a');
+            gradient.addColorStop(1, '#050607');
+            ctx.fillStyle = gradient;
             ctx.fillRect(0, 0, width, height);
         }
 
@@ -160,7 +163,6 @@ export class Renderer {
         const type = pool.type;
         
         const radius = GameConfig.AGENT_RADIUS;
-        const size = radius * 2;
         const maxHealth = GameConfig.AGENT_HEALTH;
 
         const typeCount = Object.keys(GameConfig.AGENT_TYPE_STATS).length;
@@ -170,7 +172,9 @@ export class Renderer {
             for (let brightnessLevel = 0; brightnessLevel < 8; brightnessLevel++) {
                 // Draw players at this type and brightness level
                 ctx.fillStyle = this.playerColorPalettes[typeId][brightnessLevel];
-                // Use fillRect per-agent to ensure draws aren't lost by path batching
+                ctx.shadowColor = GameConfig.THEME_SPARK_GLOW;
+                ctx.shadowBlur = brightnessLevel >= 6 ? 8 : 2; // Luminous glow for healthier units
+                
                 for (let i = 0; i < count; i++) {
                     if (faction[i] === GameConfig.FACTION_PLAYER && type[i] === typeId) {
                         const typeStat = GameConfig.AGENT_TYPE_STATS[typeId];
@@ -186,6 +190,9 @@ export class Renderer {
 
                 // Draw enemies at this type and brightness level
                 ctx.fillStyle = this.enemyColorPalettes[typeId][brightnessLevel];
+                ctx.shadowColor = GameConfig.THEME_GLITCH_GLOW;
+                ctx.shadowBlur = brightnessLevel >= 6 ? 6 : 1;
+                
                 for (let i = 0; i < count; i++) {
                     if (faction[i] === GameConfig.FACTION_ENEMY && type[i] === typeId) {
                         const typeStat = GameConfig.AGENT_TYPE_STATS[typeId];
@@ -200,5 +207,8 @@ export class Renderer {
                 }
             }
         }
+        
+        // Reset shadow for next frame
+        ctx.shadowBlur = 0;
     }
 }

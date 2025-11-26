@@ -7,12 +7,24 @@ export const GameConfig = {
     FRICTION: 0.98, // Air resistance/damping
 
     // Rendering
-    BG_COLOR: '#050607',           // deeper stormy charcoal
-    AGENT_COLOR: '#88ccff',        // default electric blue (legacy fallback)
+    BG_COLOR: '#050607',           // The Void: deep inky charcoal
+    AGENT_COLOR: '#88ccff',        // The Spark: electric blue (legacy fallback)
     AGENT_COLOR_MED: '#ccff00',
     AGENT_COLOR_LOW: '#ffaa00',
     AGENT_COLOR_FAST: '#ffaa00',
     AGENT_RADIUS: 2,
+    
+    // Theme Colors (Stormpunk Palette)
+    THEME_VOID_BG: '#050607',           // Ultra dark charcoal
+    THEME_VOID_SUBTLE: '#111111',       // Slightly lighter void
+    THEME_TERRAIN: '#333333',           // Matte slate grey walls
+    THEME_SPARK_PRIMARY: '#88ccff',     // Electric blue
+    THEME_SPARK_GLOW: '#00ffff',        // Bright cyan glow
+    THEME_GLITCH_PRIMARY: '#ff4444',    // Rust signal red (enemies)
+    THEME_GLITCH_GLOW: '#ffaa00',       // Sodium vapor orange glow
+    THEME_UI_LIGHT: '#e6f7ff',          // UI text: cool white
+    THEME_UI_MUTED: '#9fb3c7',          // UI secondary: muted blue-grey
+    THEME_ACCENT: '#00ffcc',            // Teal accent for highlights
     
     // Factions
     FACTION_PLAYER: 0,

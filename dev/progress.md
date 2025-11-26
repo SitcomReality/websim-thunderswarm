@@ -45,12 +45,8 @@ Goal: Establish a modular, high-performance architecture for the swarm engine.
 - **Added a global regeneration mutation: a new upgrade unlocks passive health regen for all player units each frame, scaling with type health.**
 
 ### Next Steps
-1. Begin Visual Overhaul (Stormpunk / Luminous Monochrome)
-   - Replace legacy neon/arcade color choices with the new electric-blue / rust-red palette.
-   - Update global UI variables and base layout styles to match the new atmospheric dark theme.
+1. **IN PROGRESS**
    - Refresh terrain rendering to feel like a storm-battered, circuit-like battlefield instead of generic caves.
-   - Introduce luminous accents and subtle glows for player units, enemies, and FX rings/impacts.
-   - Harmonize upgrade and splash screen UI with the new palette (cards, overlays, buttons, typography).
    - Iterate on contrast/readability tweaks based on in-game screenshots and playtest feedback.
 
 2. Add more upgrade synergies and exotic agent abilities (pierce, stealth; regeneration baseline mutation implemented).
