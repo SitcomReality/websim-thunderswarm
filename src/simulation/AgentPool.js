@@ -41,7 +41,14 @@ export class AgentPool {
         this.accY[i] = 0;
         this.faction[i] = faction;
         this.type[i] = type;
-        this.ability[i] = ability;
+        
+        // Set ability based on type if not explicitly overridden
+        if (type === GameConfig.AGENT_TYPE_CASTER) {
+            this.ability[i] = GameConfig.ABILITY_SHOCKWAVE;
+        } else {
+            this.ability[i] = ability;
+        }
+
         this.abilityTimer[i] = 0;
         
         const typeStat = GameConfig.AGENT_TYPE_STATS[type];
