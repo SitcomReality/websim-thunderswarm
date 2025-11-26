@@ -107,7 +107,7 @@ export class Simulation {
 
         // 2. Apply Behaviors
         this.flocking.apply(this.pool, this.spatialHash);
-        this.enemyAI.apply(this.pool, playerCenterX, playerCenterY);
+        this.enemyAI.apply(this.pool, playerCenterX, playerCenterY, this.terrain);
         this.combat.apply(this.pool, this.spatialHash, this);
         this.abilities.apply(this.pool, this.spatialHash, this);
         

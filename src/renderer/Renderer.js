@@ -15,12 +15,6 @@ export class Renderer {
         this.terrainCanvas = document.createElement('canvas');
         this.terrainCtx = this.terrainCanvas.getContext('2d');
         this.terrainValid = false;
-
-        // Terrain meta for visibility checks
-        this.terrainCols = 0;
-        this.terrainRows = 0;
-        this.terrainCellSize = 0;
-        this.terrainGrid = null;
     }
 
     updateTerrain(terrainData) {
@@ -30,12 +24,6 @@ export class Renderer {
         
         const { cols, rows, cellSize, grid } = terrainData;
         const ctx = this.terrainCtx;
-
-        // Store terrain metadata for later visibility checks
-        this.terrainCols = cols;
-        this.terrainRows = rows;
-        this.terrainCellSize = cellSize;
-        this.terrainGrid = grid;
         
         // Fill Background
         ctx.fillStyle = GameConfig.BG_COLOR;
@@ -147,32 +135,6 @@ export class Renderer {
         this.terrainValid = false; 
     }
 
-    // Helper: return true if an agent at (x,y) is deep inside a wall cell (not near the edges)
-    isDeepInsideWall(x, y, radius) {
-        if (!this.terrainGrid || !this.terrainCellSize || !this.terrainCols || !this.terrainRows) return false;
-
-        const cellSize = this.terrainCellSize;
-        const gx = Math.floor(x / cellSize);
-        const gy = Math.floor(y / cellSize);
-
-        if (gx < 0 || gx >= this.terrainCols || gy < 0 || gy >= this.terrainRows) return false;
-
-        const idx = gy * this.terrainCols + gx;
-        if (this.terrainGrid[idx] !== 1) return false;
-
-        // Compute position within the cell
-        const localX = x - gx * cellSize;
-        const localY = y - gy * cellSize;
-
-        // Margin from cell edges within which agents are still visible
-        const margin = radius * 1.5;
-        if (localX <= margin || localX >= cellSize - margin) return false;
-        if (localY <= margin || localY >= cellSize - margin) return false;
-
-        // Deep inside the wall cell: hide
-        return true;
-    }
-
     draw(pool) {
         const { width, height, ctx } = this;
         
@@ -214,18 +176,7 @@ export class Renderer {
                         const level = Math.max(0, Math.min(7, Math.floor(healthRatio * 8)));
                         if (level === brightnessLevel) {
                             const drawRadius = radius * typeStat.radiusMult;
-
-                            // Hide agents deep inside thick terrain walls
-                            if (this.isDeepInsideWall(posX[i], posY[i], drawRadius)) {
-                                continue;
-                            }
-
-                            ctx.fillRect(
-                                posX[i] - drawRadius,
-                                posY[i] - drawRadius,
-                                drawRadius * 2,
-                                drawRadius * 2
-                            );
+                            ctx.fillRect(posX[i] - drawRadius, posY[i] - drawRadius, drawRadius * 2, drawRadius * 2);
                         }
                     }
                 }
@@ -240,18 +191,7 @@ export class Renderer {
                         const level = Math.max(0, Math.min(7, Math.floor(healthRatio * 8)));
                         if (level === brightnessLevel) {
                             const drawRadius = radius * typeStat.radiusMult;
-
-                            // Hide agents deep inside thick terrain walls
-                            if (this.isDeepInsideWall(posX[i], posY[i], drawRadius)) {
-                                continue;
-                            }
-
-                            ctx.fillRect(
-                                posX[i] - drawRadius,
-                                posY[i] - drawRadius,
-                                drawRadius * 2,
-                                drawRadius * 2
-                            );
+                            ctx.fillRect(posX[i] - drawRadius, posY[i] - drawRadius, drawRadius * 2, drawRadius * 2);
                         }
                     }
                 }
