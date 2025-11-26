@@ -44,25 +44,35 @@ export class WaveManager {
         const pool = this.simulation.pool;
         
         if (forceReset) {
-            pool.clear();
+            // Remove any remaining enemies, but keep surviving player units (carry-over)
+            for (let i = 0; i < pool.count; i++) {
+                if (pool.faction[i] === GameConfig.FACTION_ENEMY) {
+                    pool.remove(i);
+                    i--;
+                }
+            }
         }
         
         let playerCount = 0;
         
-        // Count existing players
+        // Count existing players (these are carried over wave-to-wave)
         for (let i = 0; i < pool.count; i++) {
             if (pool.faction[i] === GameConfig.FACTION_PLAYER) {
                 playerCount++;
             }
         }
 
-        // Target population
+        // Target baseline population for a fresh swarm
         const targetPlayerCount = 1000;
         
-        // If it's the first wave (playerCount 0) or we are low, replenish
-        if (playerCount < 500) {
-            const respawnCount = targetPlayerCount - playerCount;
-            
+        // If there are no players at all (first wave or total wipe), create the base swarm.
+        // Otherwise, we do NOT top up; we just carry over survivors + any reinforcements already added.
+        let respawnCount = 0;
+        if (playerCount === 0) {
+            respawnCount = targetPlayerCount;
+        }
+
+        if (respawnCount > 0) {
             // Spawn on LEFT side (15% width)
             const spawnCenterX = this.simulation.width * 0.15;
             const spawnCenterY = this.simulation.height * 0.5;
