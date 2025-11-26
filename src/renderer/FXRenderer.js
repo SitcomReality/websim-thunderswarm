@@ -30,6 +30,9 @@ export class FXRenderer {
         this.particles = new ParticleSystem(2000);
         this.rings = new RingSystem(50);
         this.lastContractingRingTime = 0;
+
+        // Track previous input state to detect toggles
+        this.prevInputDown = false;
     }
 
     resize() {
@@ -50,6 +53,17 @@ export class FXRenderer {
         if (this.input && this.input.isDown && (now - this.lastContractingRingTime >= interval)) {
             ContractingRingEffect.spawn(this.rings, this.input.x, this.input.y);
             this.lastContractingRingTime = now;
+        }
+
+        // Emit a distinctive ring when suction is toggled on or off
+        if (this.input) {
+            if (this.input.isDown !== this.prevInputDown) {
+                // Spawn a toggle ring (on => teal, off => warm)
+                ContractingRingEffect.spawnToggle(this.rings, this.input.x, this.input.y, this.input.isDown);
+                // Reset interval timer so toggle ring and continuous don't collide immediately
+                this.lastContractingRingTime = now;
+            }
+            this.prevInputDown = this.input.isDown;
         }
     }
 

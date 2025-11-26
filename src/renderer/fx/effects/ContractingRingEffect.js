@@ -28,5 +28,31 @@ export class ContractingRingEffect {
             targetAlpha    // fadeInTarget (new parameter)
         );
     }
+
+    // New helper to emit a distinctive ring when toggling the suction on/off.
+    // on === true => "enabled" color; false => "disabled" color
+    static spawnToggle(ringSystem, x, y, on) {
+        const cfg = ContractingRingEffect.config;
+        const targetAlpha = 0.5;
+        const fadeInSpeed = cfg.fadeInDuration > 0 ? (targetAlpha / cfg.fadeInDuration) : 0;
+
+        const colorOn = cfg.color;        // existing teal
+        const colorOff = 0xffcc66;       // warm amber for off toggle
+
+        const color = on ? colorOn : colorOff;
+        const width = cfg.width + 1;     // make toggle ring slightly bolder
+
+        ringSystem.add(
+            x,
+            y,
+            cfg.initialRadius * 0.8, // slightly smaller starting radius for toggle rings
+            0,
+            color,
+            width,
+            0.0,
+            fadeInSpeed,
+            targetAlpha
+        );
+    }
 }
 
