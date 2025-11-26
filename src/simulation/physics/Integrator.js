@@ -10,9 +10,16 @@ export class Integrator {
         const accX = pool.accX;
         const accY = pool.accY;
         const type = pool.type;
+        const faction = pool.faction;
         
         const baseMaxSpeed = GameConfig.MAX_SPEED;
         const friction = GameConfig.FRICTION;
+
+        // Tunable wall interaction parameters (exposed for tweaking)
+        const WALL_PROBE_DIST = GameConfig.TERRAIN_CELL_SIZE * 0.6;   // How far from walls we start repelling
+        const WALL_REPEL_STRENGTH = 900;                              // Base repulsion impulse magnitude
+        const ENEMY_REPEL_MULT = 1.5;                                 // Enemies get stronger push to avoid sticking
+        const PLAYER_REPEL_MULT = 1.0;                                // Players get milder push
 
         for (let i = 0; i < count; i++) {
             // Anti-Stuck: If currently inside a wall, nudge toward nearest open space instead of toward map center
@@ -54,6 +61,48 @@ export class Integrator {
 
                 // Skip normal integration for this particle this frame
                 continue;
+            }
+
+            // Lightweight wall-proximity repulsion / bounce
+            if (terrain) {
+                let repelX = 0;
+                let repelY = 0;
+
+                // Sample in 4 cardinal directions
+                const offsets = [
+                    [ WALL_PROBE_DIST, 0],
+                    [-WALL_PROBE_DIST, 0],
+                    [0,  WALL_PROBE_DIST],
+                    [0, -WALL_PROBE_DIST]
+                ];
+
+                for (let k = 0; k < offsets.length; k++) {
+                    const ox = offsets[k][0];
+                    const oy = offsets[k][1];
+                    const sx = posX[i] + ox;
+                    const sy = posY[i] + oy;
+
+                    if (terrain.isWall(sx, sy)) {
+                        // Push away from the wall sample (repel from solid)
+                        repelX -= ox;
+                        repelY -= oy;
+                    }
+                }
+
+                const repelLenSq = repelX * repelX + repelY * repelY;
+                if (repelLenSq > 0.0001) {
+                    const repelLen = Math.sqrt(repelLenSq);
+                    let nx = repelX / repelLen;
+                    let ny = repelY / repelLen;
+
+                    // Stronger repulsion for enemies to keep them from clinging
+                    const factionMult = (faction[i] === GameConfig.FACTION_ENEMY) ? ENEMY_REPEL_MULT : PLAYER_REPEL_MULT;
+                    const impulse = WALL_REPEL_STRENGTH * factionMult * dt;
+
+                    // Apply as a small velocity impulse (bounce-style)
+                    velX[i] += nx * impulse;
+                    velY[i] += ny * impulse;
+                }
             }
 
             // Apply acceleration to velocity
