@@ -16,9 +16,15 @@ export class Renderer {
         this.terrainCanvas = document.createElement('canvas');
         this.terrainCtx = this.terrainCanvas.getContext('2d');
         this.terrainValid = false;
+
+        // Store last terrainData so we can re-render on resize
+        this._lastTerrainData = null;
     }
 
     updateTerrain(terrainData) {
+        // Store a copy/reference of the terrain data so we can re-draw on resize
+        this._lastTerrainData = terrainData;
+
         // terrainData: { width, height, cellSize, grid (Uint8Array) }
         this.terrainCanvas.width = this.width;
         this.terrainCanvas.height = this.height;
@@ -134,6 +140,13 @@ export class Renderer {
         this.canvas.height = this.height;
         // Invalidate terrain cache on resize
         this.terrainValid = false; 
+
+        // If we have terrain data from the simulation, re-render it to the offscreen canvas
+        // so the terrain remains visible after a resize.
+        if (this._lastTerrainData) {
+            // Re-use the stored terrain data (it contains cols, rows, cellSize, grid)
+            this.updateTerrain(this._lastTerrainData);
+        }
     }
 
     draw(pool) {
