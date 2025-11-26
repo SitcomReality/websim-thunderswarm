@@ -5,6 +5,7 @@ import { HitEffect } from './fx/effects/HitEffect.js';
 import { ShockwaveEffect } from './fx/effects/ShockwaveEffect.js';
 import { HealAreaEffect } from './fx/effects/HealAreaEffect.js';
 import { ContractingRingEffect } from './fx/effects/ContractingRingEffect.js';
+import { ExpandingToggleRingEffect } from './fx/effects/ExpandingToggleRingEffect.js';
 
 export class FXRenderer {
     constructor() {
@@ -31,8 +32,8 @@ export class FXRenderer {
         this.rings = new RingSystem(50);
         this.lastContractingRingTime = 0;
 
-        // Track previous input state to detect toggles
-        this.prevInputDown = false;
+        // Track previous suction (isDown) state to emit toggle rings
+        this.prevSuctionState = false;
     }
 
     resize() {
@@ -49,21 +50,18 @@ export class FXRenderer {
         // Contracting ring every interval while LMB is held
         const now = performance.now() / 1000;
         // Use new interval from effect config (default 1.0s)
-        const interval = 1.0;
+        const interval = ContractingRingEffect.config.interval || 1.0;
         if (this.input && this.input.isDown && (now - this.lastContractingRingTime >= interval)) {
             ContractingRingEffect.spawn(this.rings, this.input.x, this.input.y);
             this.lastContractingRingTime = now;
         }
 
-        // Emit a distinctive ring when suction is toggled on or off
+        // Emit an expanding toggle ring on any change of the suction toggle state
         if (this.input) {
-            if (this.input.isDown !== this.prevInputDown) {
-                // Spawn a toggle ring (on => teal, off => warm)
-                ContractingRingEffect.spawnToggle(this.rings, this.input.x, this.input.y, this.input.isDown);
-                // Reset interval timer so toggle ring and continuous don't collide immediately
-                this.lastContractingRingTime = now;
+            if (this.prevSuctionState !== this.input.isDown) {
+                ExpandingToggleRingEffect.spawn(this.rings, this.input.x, this.input.y);
+                this.prevSuctionState = this.input.isDown;
             }
-            this.prevInputDown = this.input.isDown;
         }
     }
 
