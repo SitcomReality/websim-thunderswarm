@@ -4,6 +4,7 @@ import { Renderer } from './renderer/Renderer.js';
 import { FXRenderer } from './renderer/FXRenderer.js';
 import { Input } from './core/Input.js';
 import { GameUI } from './ui/GameUI.js';
+import { SplashUI } from './ui/SplashUI.js';
 import Stats from 'stats.js';
 
 console.log('[Main] Starting initialization...');
@@ -78,5 +79,8 @@ simulation.setRenderHandler(() => {
 const ui = new GameUI(simulation, loop);
 console.log('[Main] Created GameUI');
 
-console.log('[Main] Starting game loop');
-loop.start();
+// Create splash / main menu screen that will start the game loop on demand
+const splash = new SplashUI(loop);
+console.log('[Main] Created SplashUI');
+
+// Game loop will be started from SplashUI when the player begins the storm
