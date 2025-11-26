@@ -93,7 +93,7 @@ export class Renderer {
         this.enemyColorPalettes = {};
         
         // Generate color palettes for each agent type
-        const typeCount = 5; // 5 types (0-4)
+        const typeCount = Object.keys(GameConfig.AGENT_TYPE_STATS).length;
         for (let typeId = 0; typeId < typeCount; typeId++) {
             const baseColor = GameConfig.AGENT_TYPE_STATS[typeId].color;
             const rgb = this.hexToRgb(baseColor);
@@ -162,8 +162,10 @@ export class Renderer {
         const size = radius * 2;
         const maxHealth = GameConfig.AGENT_HEALTH;
 
+        const typeCount = Object.keys(GameConfig.AGENT_TYPE_STATS).length;
+
         // Render by (type, brightness_level) to batch fillStyle calls
-        for (let typeId = 0; typeId < 5; typeId++) {
+        for (let typeId = 0; typeId < typeCount; typeId++) {
             for (let brightnessLevel = 0; brightnessLevel < 8; brightnessLevel++) {
                 // Draw players at this type and brightness level
                 ctx.fillStyle = this.playerColorPalettes[typeId][brightnessLevel];

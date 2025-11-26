@@ -25,6 +25,7 @@ export const GameConfig = {
     AGENT_TYPE_TANK: 2,
     AGENT_TYPE_BOMBER: 3,
     AGENT_TYPE_CASTER: 4, // New shockwave unit
+    AGENT_TYPE_HEALER: 5, // New dedicated healer unit
     
     // Abilities
     ABILITY_NONE: 0,
@@ -36,8 +37,9 @@ export const GameConfig = {
         0: { healthMult: 1.0, speedMult: 1.0, damageMult: 1.0, radiusMult: 1.0, color: '#00ffcc' },      // Soldier
         1: { healthMult: 0.5, speedMult: 1.8, damageMult: 0.6, radiusMult: 0.7, color: '#00ff88' },      // Scout
         2: { healthMult: 2.0, speedMult: 0.6, damageMult: 1.5, radiusMult: 1.3, color: '#0088ff' },      // Tank
-        3: { healthMult: 0.8, speedMult: 1.2, damageMult: 3.0, radiusMult: 0.9, color: '#ff8800' } ,      // Bomber
-        4: { healthMult: 2.5, speedMult: 0.5, damageMult: 1.0, radiusMult: 1.5, color: '#cc00ff' }       // Caster (Shockwave)
+        3: { healthMult: 0.8, speedMult: 1.2, damageMult: 3.0, radiusMult: 0.9, color: '#ff8800' } ,     // Bomber
+        4: { healthMult: 2.5, speedMult: 0.5, damageMult: 1.0, radiusMult: 1.5, color: '#cc00ff' },      // Caster (Shockwave)
+        5: { healthMult: 1.5, speedMult: 0.9, damageMult: 0.4, radiusMult: 1.2, color: '#00ffaa' }       // Healer (Healing Aura)
     },
     
     // Spatial Grid

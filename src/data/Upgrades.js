@@ -250,6 +250,28 @@ export const Upgrades = [
         }
     },
     {
+        id: 'healer_reinforcement',
+        category: 'reinforcement',
+        name: 'Healer Reinforcement',
+        description: 'Add 8 Healers to your swarm. (Supportive, persistent AoE healing)',
+        flavor: 'A few dedicated tenders for the many.',
+        rarity: 'rare',
+        apply: (simulation) => {
+            const pool = simulation.pool;
+            const terrain = simulation.terrain;
+            const spawnCenterX = simulation.width * 0.15;
+            const spawnCenterY = simulation.height * 0.5;
+            const spawnRadius = 250;
+            const toAdd = 8;
+            const type = GameConfig.AGENT_TYPE_HEALER;
+
+            for (let i = 0; i < toAdd; i++) {
+                const pos = terrain.getRandomOpenPoint(spawnCenterX, spawnCenterY, spawnRadius);
+                pool.add(pos.x, pos.y, GameConfig.FACTION_PLAYER, type);
+            }
+        }
+    },
+    {
         id: 'scout_buff',
         category: 'mutation',
         name: 'Scout Protocol',
@@ -259,32 +281,6 @@ export const Upgrades = [
         apply: (simulation) => {
             // This is applied via a runtime modifier in Combat/Flocking
             GameConfig.SCOUT_SPEED_BONUS = 1.5;
-        }
-    },
-    
-    {
-        id: 'healing_unlock',
-        category: 'mutation',
-        name: 'Regenerative Symbiosis',
-        description: 'Grant 20% of swarm Healing Aura: restores nearby allies every 3s.',
-        flavor: 'Together, we endure.',
-        rarity: 'rare',
-        apply: (simulation) => {
-            const pool = simulation.pool;
-            const count = pool.count;
-            const faction = pool.faction;
-            const ability = pool.ability;
-            
-            let upgraded = 0;
-            const targetPercent = 0.2;
-            const targetCount = Math.floor(count * targetPercent);
-            
-            for (let i = 0; i < count && upgraded < targetCount; i++) {
-                if (faction[i] === GameConfig.FACTION_PLAYER && ability[i] === GameConfig.ABILITY_NONE) {
-                    ability[i] = GameConfig.ABILITY_HEALING_AURA;
-                    upgraded++;
-                }
-            }
         }
     }
 ];

@@ -45,6 +45,8 @@ export class AgentPool {
         // Set ability based on type if not explicitly overridden
         if (type === GameConfig.AGENT_TYPE_CASTER) {
             this.ability[i] = GameConfig.ABILITY_SHOCKWAVE;
+        } else if (type === GameConfig.AGENT_TYPE_HEALER) {
+            this.ability[i] = GameConfig.ABILITY_HEALING_AURA;
         } else {
             this.ability[i] = ability;
         }
