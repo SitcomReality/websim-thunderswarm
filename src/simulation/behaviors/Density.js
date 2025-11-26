@@ -72,6 +72,18 @@ export class Density {
             const up = (cy > 0) ? counts[cellIndex - cols] : 0;
             const down = (cy < rows - 1) ? counts[cellIndex + cols] : 0;
 
+            // If this cell and all immediate neighbors are comfortably under the cap,
+            // skip density forces entirely to avoid grid-shaped structuring in sparse areas.
+            if (
+                count <= maxPerCell &&
+                left <= maxPerCell &&
+                right <= maxPerCell &&
+                up <= maxPerCell &&
+                down <= maxPerCell
+            ) {
+                return;
+            }
+
             // Gradient force points away from high density
             const gradX = right - left;
             const gradY = down - up;
