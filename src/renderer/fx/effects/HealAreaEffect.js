@@ -7,7 +7,8 @@ export class HealAreaEffect {
 
     static spawn(ringSystem, x, y, maxRadius) {
         const cfg = HealAreaEffect.config;
-        ringSystem.add(x, y, maxRadius, cfg.color, cfg.width);
+        // start small (10) and expand to maxRadius, default life and no fade-in
+        ringSystem.add(x, y, 10, maxRadius, cfg.color, cfg.width);
     }
 }
 

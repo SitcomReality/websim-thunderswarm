@@ -7,7 +7,8 @@ export class ShockwaveEffect {
 
     static spawn(ringSystem, x, y, maxRadius) {
         const cfg = ShockwaveEffect.config;
-        ringSystem.add(x, y, maxRadius, cfg.color, cfg.width);
+        // start small and expand to maxRadius (legacy behavior)
+        ringSystem.add(x, y, 10, maxRadius, cfg.color, cfg.width);
     }
 }
 

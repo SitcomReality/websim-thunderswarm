@@ -10,7 +10,10 @@ export class ContractingRingEffect {
 
     static spawn(ringSystem, x, y) {
         const cfg = ContractingRingEffect.config;
-        ringSystem.add(x, y, cfg.initialRadius, cfg.color, cfg.width);
+        // Start large and contract to 0. Use fadeInDuration to rapidly bring alpha to 1.
+        // fadeInSpeed is 1 / fadeInDuration seconds^-1.
+        const fadeInSpeed = cfg.fadeInDuration > 0 ? (1.0 / cfg.fadeInDuration) : 0;
+        ringSystem.add(x, y, cfg.initialRadius, 0, cfg.color, cfg.width, 0.0, fadeInSpeed);
     }
 }
 

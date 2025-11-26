@@ -5,44 +5,55 @@ export class RingSystem {
         this.x = new Float32Array(maxRings);
         this.y = new Float32Array(maxRings);
         this.radius = new Float32Array(maxRings);
-        this.maxRadius = new Float32Array(maxRings);
+        this.targetRadius = new Float32Array(maxRings);
         this.life = new Float32Array(maxRings);
         this.color = new Uint32Array(maxRings);
         this.width = new Float32Array(maxRings);
+        // Per-ring fade-in speed (0 = no fade-in, positive = seconds^-1 to reach full alpha)
+        this.fadeInSpeed = new Float32Array(maxRings);
     }
 
-    add(x, y, maxRadius, color, width) {
+    // New signature: add(x, y, startRadius, targetRadius, color, width, initialLife = 1, fadeInSpeed = 0)
+    add(x, y, startRadius, targetRadius, color, width, initialLife = 1.0, fadeInSpeed = 0.0) {
         if (this.count >= this.maxRings) return;
         const i = this.count++;
         this.x[i] = x;
         this.y[i] = y;
-        this.radius[i] = 10;
-        this.maxRadius[i] = maxRadius;
-        this.life[i] = 1.0;
+        this.radius[i] = startRadius;
+        this.targetRadius[i] = targetRadius;
+        this.life[i] = initialLife;
         this.color[i] = color;
         this.width[i] = width;
+        this.fadeInSpeed[i] = fadeInSpeed;
     }
 
     update(dt, expansionCoeff = 8.0, fadeSpeed = 2.5) {
         for (let i = 0; i < this.count; i++) {
-            // Expand
-            const expansionSpeed = (this.maxRadius[i] - this.radius[i]) * expansionCoeff;
+            // Expand or contract toward targetRadius
+            const expansionSpeed = (this.targetRadius[i] - this.radius[i]) * expansionCoeff;
             this.radius[i] += expansionSpeed * dt;
 
-            // Fade
-            this.life[i] -= dt * fadeSpeed;
+            // Handle fade-in if configured, otherwise fade-out
+            if (this.fadeInSpeed[i] > 0 && this.life[i] < 1.0) {
+                this.life[i] += this.fadeInSpeed[i] * dt;
+                if (this.life[i] > 1.0) this.life[i] = 1.0;
+            } else {
+                this.life[i] -= dt * fadeSpeed;
+            }
 
-            if (this.life[i] <= 0 || (this.maxRadius[i] - this.radius[i] < 1)) {
+            // Remove when fully faded or radius close enough to target
+            if (this.life[i] <= 0 || Math.abs(this.targetRadius[i] - this.radius[i]) < 1) {
                 this.count--;
                 const last = this.count;
                 if (i < last) {
                     this.x[i] = this.x[last];
                     this.y[i] = this.y[last];
                     this.radius[i] = this.radius[last];
-                    this.maxRadius[i] = this.maxRadius[last];
+                    this.targetRadius[i] = this.targetRadius[last];
                     this.life[i] = this.life[last];
                     this.color[i] = this.color[last];
                     this.width[i] = this.width[last];
+                    this.fadeInSpeed[i] = this.fadeInSpeed[last];
                     i--;
                 }
             }
