@@ -25,7 +25,8 @@ simulation.setInput(input);
 const renderer = new Renderer();
 console.log('[Main] Created Renderer');
 
-const fxRenderer = new FXRenderer();
+// pass input into FXRenderer so it can spawn cursor effects directly
+const fxRenderer = new FXRenderer(input);
 console.log('[Main] Created FXRenderer');
 
 // Main Update Loop
