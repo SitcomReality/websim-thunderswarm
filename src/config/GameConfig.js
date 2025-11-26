@@ -69,8 +69,8 @@ export const GameConfig = {
     ENEMY_SEEK_FORCE: 400,
 
     // Combat
-    AGENT_HEALTH: 50,
-    COLLISION_DAMAGE: 1.0, // Damage per frame of contact
+    AGENT_HEALTH: 37.5,          // base health reduced from 50 to 37.5 (25% reduction)
+    COLLISION_DAMAGE: 2.5,      // damage per frame of contact increased from 1.0 to 2.5 (≈2.5x)
     MAX_COMBAT_CHECKS: 15, // Optimization: Stop looking for collisions after checking this many neighbors
 
     // Global regeneration (unlocked via mutation upgrades)
