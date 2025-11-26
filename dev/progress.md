@@ -42,9 +42,10 @@ Goal: Establish a modular, high-performance architecture for the swarm engine.
 - **Improved Density Control: Implemented Density Gradient Flow to eliminate grid alignment artifacts. Agents now flow organically from high-density cells to low-density neighbors, removing the "square cluster" effect.**
 - **Reworked upgrade rewards into two categories: "mutation" (swarm-wide rules/stat changes) and "reinforcement" (adds concrete counts of new units by type).**
 - **Updated wave reward UI flow: after each wave you now pick one mutation and then one reinforcement card, which spawns new agents into the player spawn area instead of converting existing units.**
+- **Added a global regeneration mutation: a new upgrade unlocks passive health regen for all player units each frame, scaling with type health.**
 
 ### Next Steps
-1. Add more upgrade synergies and exotic agent abilities (pierce, stealth, regeneration).
+1. Add more upgrade synergies and exotic agent abilities (pierce, stealth; regeneration baseline mutation implemented).
 2. Implement ability visualization (visual effects on ability trigger).
 3. Polish UI to show swarm composition and type stats breakdown.
 4. Add environmental hazards and interactive obstacles.

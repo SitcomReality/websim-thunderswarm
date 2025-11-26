@@ -73,6 +73,9 @@ export const GameConfig = {
     COLLISION_DAMAGE: 1.0, // Damage per frame of contact
     MAX_COMBAT_CHECKS: 15, // Optimization: Stop looking for collisions after checking this many neighbors
 
+    // Global regeneration (unlocked via mutation upgrades)
+    GLOBAL_REGEN_RATE: 0, // Health per second; 0 = disabled
+
     // Collision Resolution
     MAX_COLLISION_CHECKS: 20, // Max number of collisions to resolve per agent
     MAX_COLLISION_SCANS: 200, // Max number of neighbors to check (performance cap)

@@ -43,6 +43,18 @@ export class Abilities {
                 abilityTimer[i] = this.abilityCooldown;
             }
         }
+
+        // Passive global regeneration (mutation-driven)
+        if (GameConfig.GLOBAL_REGEN_RATE > 0) {
+            const regenPerStep = GameConfig.GLOBAL_REGEN_RATE * GameConfig.TIME_STEP;
+            for (let i = 0; i < count; i++) {
+                if (faction[i] !== GameConfig.FACTION_PLAYER) continue;
+                const typeStat = GameConfig.AGENT_TYPE_STATS[type[i]];
+                const maxHealth = GameConfig.AGENT_HEALTH * typeStat.healthMult;
+                if (health[i] <= 0 || health[i] >= maxHealth) continue;
+                health[i] = Math.min(health[i] + regenPerStep, maxHealth);
+            }
+        }
     }
 
     applyShockwave(pool, spatialHash, agentIdx, x, y, faction, simulation) {
