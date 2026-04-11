@@ -79,16 +79,17 @@ export class AgentPool {
     }
 
     setFromSnapshot(data) {
-        this.count = data.count;
-        this.posX.set(data.posX);
-        this.posY.set(data.posY);
-        this.velX.set(data.velX);
-        this.velY.set(data.velY);
-        this.faction.set(data.faction);
-        this.health.set(data.health);
-        this.type.set(data.type);
-        this.ability.set(data.ability);
-        this.abilityTimer.set(data.abilityTimer);
+        const n = data.count;
+        this.count = n;
+        this.posX.set(data.posX.subarray(0, n));
+        this.posY.set(data.posY.subarray(0, n));
+        this.velX.set(data.velX.subarray(0, n));
+        this.velY.set(data.velY.subarray(0, n));
+        this.faction.set(data.faction.subarray(0, n));
+        this.health.set(data.health.subarray(0, n));
+        this.type.set(data.type.subarray(0, n));
+        this.ability.set(data.ability.subarray(0, n));
+        this.abilityTimer.set(data.abilityTimer.subarray(0, n));
     }
 
     clear() {

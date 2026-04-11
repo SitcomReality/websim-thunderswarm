@@ -42,10 +42,14 @@ const update = (dt) => {
     fxRenderer.update(dt);
 };
 
-// Main Render Loop
+// Main Render Loop — renderer.draw (agents + terrain) is skipped when the
+// simulation worker hasn't produced a new frame yet.  FX particles/rings always
+// render so their animation remains smooth regardless of worker cadence.
 const render = () => {
     stats.begin();
-    renderer.draw(simulation.pool);
+    if (simulation.consumeNewFrame()) {
+        renderer.draw(simulation.pool);
+    }
     fxRenderer.render();
     stats.end();
 };
